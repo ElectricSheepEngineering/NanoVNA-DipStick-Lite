@@ -43,12 +43,12 @@ SRCS    = $(BOARD)/board.cpp usb_serial.cpp Font5x7.c Font7x13b.c command_parser
           $(DTDIR)/dt_gfx.c $(DTDIR)/dt_fonts.c $(DTDIR)/dt_screens.c \
           dt/dt_core.c dt/dt_host.cpp dt/dt_v2stubs.cpp \
           $(MCULIB)/dma_adc.cpp $(MCULIB)/dma_driver.cpp \
-          hal/message_log.cpp $(MCULIB)/si5351.cpp
+          hal/message_log.cpp hal/si5351.cpp
 # Objects stay in build/, also those of DipStick's shared files
 OBJS    = $(patsubst %,$(BUILD)/%.o,$(subst $(DTDIR)/,vna_modules/,$(SRCS)))
 
 ifneq ($(MAKECMDGOALS),clean)
-ifeq ($(wildcard $(MCULIB)/si5351.cpp),)
+ifeq ($(wildcard $(MCULIB)/dma_adc.cpp),)
 $(error mculib is missing. Run: git submodule update --init)
 endif
 ifeq ($(wildcard $(OCM3)/Makefile),)

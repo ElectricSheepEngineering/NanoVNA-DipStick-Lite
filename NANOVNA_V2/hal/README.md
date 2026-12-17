@@ -18,7 +18,8 @@ V2 port's code in this repository, the file says so.
 | USB serial port | `../usb_serial.cpp` |
 | `small_function` (callbacks) | here |
 | Pins, delays (`fastwiring`) | here |
-| Software I2C and SPI | to do |
-| Si5351, ADF4350 drivers | to do |
+| printf, printk, message log | `message_log.cpp`; checked on a PC against the C library's `snprintf` |
+| Software I2C and SPI | here (`softi2c.hpp`, `softspi.hpp`) |
+| ADF4350 driver | here (`adf4350.hpp`); checked on a PC: 20,000 random settings give the same 35,124 register words as mculib |
+| Si5351 driver | `si5351.cpp`; checked on a PC with the V2's own calls, see `../tests/si5351` |
 | DMA sampling | to do |
-| printf, printk, message log | `message_log.cpp` |

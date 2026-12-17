@@ -75,5 +75,6 @@ then does not connect over USB.
 - **mculib**: by Gabriel Tenma White. **It has no licence yet**, apart from one Apache 2.0 file.
   [The question is open](https://github.com/gabriel-tenma-white/mculib/issues/4). It is a submodule,
   so none of its code is in this repository, but nothing built with it should be released from here
-  until that is settled or the code is replaced.
+  until that is settled or the code is replaced. The replacement is under way in `hal/`: everything
+  but the DMA sampling is done ([hal/README.md](hal/README.md)).
 - **The port**: ukbodypilot, GPL v3 or later, like DipStick.
