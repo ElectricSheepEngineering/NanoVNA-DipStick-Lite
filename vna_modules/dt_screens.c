@@ -85,14 +85,62 @@ static const dt_theme_t *T;
 // Curve points for dt_polyline (it copies them), kept off the small UI thread stack
 static int16_t dt_pts[2 * (DT_CHART_MAX + 1)];
 
+#if DT_SMALL
+// 2.8": the left edge of the cells on the right of the status bar, as status_bar() lays them out
+static int status_cells_x(const dt_model_t *m) {
+  int r = DT_W;
+  if (m->battery >= 0) {
+    char buf[8], *e = dt_fmt_uint(buf, m->battery); e[0] = '%'; e[1] = 0;
+    r -= dt_text_width(&dt_font_small, buf) + 12;
+  }
+  if (m->z75) r -= dt_text_width(&dt_font_small, "75 " OHM) + 12;
+  if (m->cal >= 0) r -= dt_text_width(&dt_font_small, m->cal == 2 ? "STARTER" : m->cal ? "CAL OK" : "NO CAL") + 12;
+  if (m->band) r -= dt_text_width(&dt_font_small, m->band) + 12;
+  return r;
+}
+
+// 2.8": the title as it fits beside those cells. A long band name ("ADS-B 1090") leaves no
+// room for "ANTENNA CHECK ?", so whole words drop from the end ("ANTENNA ?"), down to none.
+// The "?" always stays. Returns m->title, or t (24 bytes) holding the shorter one
+static const char *status_title(const dt_model_t *m, char *t) {
+  int room = status_cells_x(m) - 26 - 14 - (m->help ? 17 : 0);
+  if (dt_text_width(&dt_font_small, m->title) <= room) return m->title;
+  size_t n = strlen(m->title);
+  if (n > 23) n = 23;
+  memcpy(t, m->title, n); t[n] = 0;
+  for (;;) {
+    char *sp = strrchr(t, ' ');
+    if (!sp) { t[0] = 0; break; }
+    *sp = 0;
+    if (dt_text_width(&dt_font_small, t) <= room) break;
+  }
+  return t;
+}
+
+// 2.8": where the title's cell ends, its "?" included. A long title takes its "?" past the
+// middle ("ANTENNA CHECK ?" ends at x = 145), so the tap for help reaches this far
+int dt_title_end(const dt_model_t *m) {
+  char t[24];
+  return 26 + dt_text_width(&dt_font_small, status_title(m, t)) + 14 + (m->help ? 17 : 0);
+}
+#endif
+
 static void status_bar(const dt_model_t *m) {
   char buf[8];
   int x = 0, h = DT_STATUS_H;
   dt_rect(0, 0, 26, h - 1, T->accent);
   dt_text(13, 4, &dt_font_bodyb, T->on_accent, DT_CENTER, "DT");
   x = 26;
+#if DT_SMALL
+  char tb[24];
+  const char *title = status_title(m, tb);
+  if (title == tb) title = dt_strdup(tb);
+  int w = dt_text_width(&dt_font_small, title) + 14;
+  dt_text(x + 7, 5, &dt_font_small, T->accent_text, DT_LEFT, title);
+#else
   int w = dt_text_width(&dt_font_small, m->title) + 14;
   dt_text(x + 7, 5, &dt_font_small, T->accent_text, DT_LEFT, m->title);
+#endif
   if (m->help) {                                      // "?" in a box: tap the title for help
     int hx = x + w - 2;
     dt_frame(hx, 3, 15, 15, 1, T->muted);
@@ -1194,7 +1242,9 @@ static void build_chart(const dt_model_t *m) {
   bool ok = m->chart_n >= 2;
   dt_text(18, y + 6, &dt_font_small, T->muted, DT_LEFT, "MARKER");
   if (ok) {
-    char *p = dt_fmt_fixed(b1, m->mk_f / 1e6f, m->mk_f < 100000000U ? (DT_SMALL ? 3 : 4) : 3);
+    // 2.8": six digits in all ("28.850", "433.92", "1090.0"), so the frequency stays clear of the SWR
+    char *p = dt_fmt_fixed(b1, m->mk_f / 1e6f, m->mk_f < 100000000U ? (DT_SMALL ? 3 : 4)
+                                                : DT_SMALL ? (m->mk_f < 999995000U ? 2 : 1) : 3);
     cat(p, " MHz");
     dt_text(18, y + ty, &dt_font_title, T->strong, DT_LEFT, dt_strdup(b1));
     if (m->swr < 9.995f) dt_fmt_fixed(b2, m->swr, 2); else strcpy(b2, "HI");
