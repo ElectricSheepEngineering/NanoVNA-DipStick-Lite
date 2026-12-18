@@ -526,9 +526,10 @@ static int dt_sim_v2(void) {
 #ifdef DT_V2_28
   expect("2.8\": About names the 2.8\" build", strstr(M.version, "2.8") != NULL);
   // States that only come up when something needs attention: nothing outside the panel or over the keys
-  for (int w = 1; w <= 5; w++) {
-    char n[48]; snprintf(n, sizeof n, "v2_28_cal_warn%d", w);
-    dt_go(V_CAL_STEP, 0); U.cal_step = w == 5 ? 1 : w == 4 ? 2 : 0; U.cal_done = (1 << U.cal_step) - 1; U.cal_warn = w;
+  for (int w = 0; w <= 5; w++) {                  // 0: no warning; each warning at a step where it can come up
+    static const int at_step[] = {1, 1, 2, 0, 2, 1};
+    char n[48]; snprintf(n, sizeof n, w ? "v2_28_cal_warn%d" : "v2_28_cal_step", w);
+    dt_go(V_CAL_STEP, 0); U.cal_step = at_step[w]; U.cal_done = (1 << U.cal_step) - 1; U.cal_warn = w;
     dt_render(); shot(n); expect(n, !dt_gfx_overflow());
   }
   U.cal_step = U.cal_done = U.cal_warn = 0;

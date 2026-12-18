@@ -800,22 +800,23 @@ static void cal_header(const dt_model_t *m, int y, const char *right) {
 
 #if DT_SMALL
 // 2.8" V2_2: same steps, packed into 240 x 320. No arrow (the V2's ports sit
-// differently from the H4's), one instruction line, and the wrong-part warning
-// is a single row instead of a boxed paragraph.
+// differently from the H4's), a short instruction, and the wrong-part warning
+// in a two-line box. No status bar here, so it all starts near the top and the
+// box keeps clear of the keys.
 static void build_cal_step(const dt_model_t *m) {
   char b[80], step[16];
-  dt_text(DT_W / 2, 26, &dt_font_big, T->accent_text, DT_CENTER, "PORT 1");
+  dt_text(DT_W / 2, 10, &dt_font_big, T->accent_text, DT_CENTER, "PORT 1");
   char *p = cat(step, "STEP "); p = dt_fmt_uint(p, m->cal_step + 1); cat(p, " OF 3");
-  cal_header(m, 54, dt_strdup(step));
+  cal_header(m, 38, dt_strdup(step));
   p = cat(b, "Attach the "); cat(p, cal_part[m->cal_step]);
-  dt_text(18, 82, &dt_font_big, T->strong, DT_LEFT, dt_strdup(b));
+  dt_text(18, 66, &dt_font_big, T->strong, DT_LEFT, dt_strdup(b));
   if (m->cal_step == 0)
-    wrap(18, 112, DT_W - 36, &dt_font_small, T->para, "Screw the OPEN onto PORT 1. Finger-tight is enough.", 15);
+    wrap(18, 96, DT_W - 36, &dt_font_small, T->para, "Screw the OPEN onto PORT 1. Finger-tight is enough.", 15);
   else {
     p = cat(b, "Swap in the "); p = cat(p, cal_part[m->cal_step]); cat(p, " on PORT 1, then MEASURE.");
-    wrap(18, 112, DT_W - 36, &dt_font_small, T->para, dt_strdup(b), 15);
+    wrap(18, 96, DT_W - 36, &dt_font_small, T->para, dt_strdup(b), 15);
   }
-  int y = 150, rh = 30;
+  int y = 134, rh = 30;
   for (int i = 0; i < 3; i++, y += rh) {
     char n[2] = {(char)('1' + i), 0};
     bool cur = (i == m->cal_step), done = (m->cal_done_mask >> i) & 1;
@@ -838,19 +839,19 @@ static void build_cal_step(const dt_model_t *m) {
   }
   if (m->cal_warn) {                               // body type: bodyb has capitals only
     int warn = m->cal_warn;
-    y += 2;
-    dt_frame(14, y, DT_W - 28, 40, 2, T->warn);
+    y += 6;
+    dt_frame(14, y, DT_W - 28, 46, 2, T->warn);
     if (warn == 4 || warn == 5) {                  // 4: OPEN like the LOAD, 5: OPEN and SHORT the same part
-      dt_text(24, y + 4, &dt_font_body, T->warn, DT_LEFT,
+      dt_text(24, y + 6, &dt_font_body, T->warn, DT_LEFT,
               warn == 5 ? "OPEN and SHORT match" : m->cal_step == 2 ? "OPEN and LOAD match" : "OPEN read like a LOAD");
-      dt_text(24, y + 21, &dt_font_small, T->muted, DT_LEFT, "Put the OPEN on PORT 1, press REDO.");
+      dt_text(24, y + 25, &dt_font_small, T->muted, DT_LEFT, "Put the OPEN on PORT 1, press REDO.");
     } else {
       p = cat(b, "That reads like ");
       cat(p, warn == 1 ? "an OPEN" : warn == 2 ? "a SHORT" : "a LOAD");
-      dt_text(24, y + 4, &dt_font_body, T->warn, DT_LEFT, dt_strdup(b));
+      dt_text(24, y + 6, &dt_font_body, T->warn, DT_LEFT, dt_strdup(b));
       p = cat(b, "Step "); p = dt_fmt_uint(p, m->cal_step + 1); p = cat(p, " needs the ");
       p = cat(p, cal_part[m->cal_step]); cat(p, ".");
-      dt_text(24, y + 21, &dt_font_small, T->muted, DT_LEFT, dt_strdup(b));
+      dt_text(24, y + 25, &dt_font_small, T->muted, DT_LEFT, dt_strdup(b));
     }
   } else
     dt_text(18, y + 20, &dt_font_small, T->muted, DT_LEFT, "Parts are stamped O, S and L.");
