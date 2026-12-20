@@ -29,11 +29,15 @@ else
 BUILD   = build
 OUT     = $(BUILD)/NanoVNA-V2_2-4inch_DipStick-$(VERSION)
 PANEL   = -DDISPLAY_ST7796 -DDEFAULT_UI_OPTIONS=1
+# DipStick 2.0's features, tried on a real SAA-2N. They are set here and not in a header because
+# dt_screens.c sees only dt_screens.h and they change the screens' shared structures: every file
+# must be built with the same set. DT_CAL_EVERYTHING is left out: its slot is the V2's 1 to 3 GHz.
+DT_FEATURES ?= -DDT_CUSTOM_RANGE -DDT_TUNE_UNCAL -DDT_RES_MARK -DDT_ADVICE_GATE -DDT_S21 -DDT_CHOKE_JIG
 endif
 
 # The screen, and the flash layout: five 12 KB calibration slots from 0x08031000.
 # DEFAULT_UI_OPTIONS=1 is the SAA-2N's panel, which is fitted the other way up.
-CONFIG  = -DDT_V2 -DDT_HOST_PORT_ARROW $(PANEL) \
+CONFIG  = -DDT_V2 -DDT_HOST_PORT_ARROW $(PANEL) $(DT_FEATURES) \
           -DSWEEP_POINTS_MAX=201 -DSAVEAREA_MAX=5 -DSAVEAREA_BYTES_CFG=12288 -DAPP_FLASH_END=0x08030000
 
 ARCH    = -mcpu=cortex-m4 -mthumb -msoft-float
