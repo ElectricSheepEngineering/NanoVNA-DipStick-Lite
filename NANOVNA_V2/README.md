@@ -31,6 +31,13 @@ The results are `NANOVNA_V2/build/NanoVNA-V2_2-4inch_DipStick-<version>.bin` and
 `NANOVNA_V2/build28/NanoVNA-V2_2-2.8inch_DipStick-<version>.bin`. The build stops if it does not
 fit, or is not linked for the unit's bootloader.
 
+### The 4" build's first start
+
+After the touch crosses, the 4" build asks two things on a new unit (touch the text that is the
+right way up, push the jog up). That sets the screen, the jog's direction and the side where the
+calibration pictures show the ports, since displays are fitted either way round in these units.
+Pressing the jog in skips it, and a skip is remembered; Settings > Touch calibration runs it again.
+
 ### The 2.8" build
 
 The 2.8" panel (ILI9341, 240 x 320 in portrait) has about the same pixel pitch as the 4" ones
