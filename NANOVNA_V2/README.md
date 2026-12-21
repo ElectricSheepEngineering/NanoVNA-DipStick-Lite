@@ -31,6 +31,16 @@ The results are `NANOVNA_V2/build/NanoVNA-V2_2-4inch_DipStick-<version>.bin` and
 `NANOVNA_V2/build28/NanoVNA-V2_2-2.8inch_DipStick-<version>.bin`. The build stops if it does not
 fit, or is not linked for the unit's bootloader.
 
+### DipStick 2.0 on the 4" build
+
+The 4" build turns on DipStick 2.0's features with `DT_FEATURES` in the Makefile: Custom range,
+the PORT 2 screens (Loss / Gain, Filter Check, Choke Check) with the THRU step, the resonance marks,
+Tune Mode outside a calibration, and the advice gate (#324). They were tried on a real SAA-2N. The
+V2 firmware already corrects PORT 2 with a THRU, so `dt/dt_host.h` points DipStick's THRU test at
+the V2's own calibration status. `DT_CAL_EVERYTHING` stays off: on the V2 its slot holds the
+1 to 3 GHz range. The 2.8" build keeps the 1.17 feature set until it has been tried on its own
+hardware.
+
 ### The 4" build's first start
 
 After the touch crosses, the 4" build asks two things on a new unit (touch the text that is the
