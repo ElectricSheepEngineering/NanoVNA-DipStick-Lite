@@ -1,5 +1,5 @@
 # DipStick for the NanoVNA V2_2 / SAA-2N with the 4" screen (GigaDevice GD32F303CC).
-#   git submodule update --init      once, after cloning: fetches mculib and libopencm3
+#   git submodule update --init      once, after cloning: fetches libopencm3
 #   make                             -> build/NanoVNA-V2_2-4inch_DipStick-$(VERSION).bin
 #   make SCREEN=28                   -> build28/NanoVNA-V2_2-2.8inch_DipStick-$(VERSION).bin
 # Needs arm-none-eabi-gcc with newlib, and Python 3 (libopencm3's build uses it).
@@ -14,7 +14,6 @@ SIZE    = arm-none-eabi-size
 
 BOARD   = board_v2_2
 DTDIR   = ../vna_modules
-MCULIB  = mculib
 OCM3    = libopencm3
 OCM3LIB = $(OCM3)/lib/libopencm3_gd32f3_nofpu.a
 LD      = gd32f303cc_with_bootloader_saa2n.ld
@@ -44,8 +43,8 @@ ARCH    = -mcpu=cortex-m4 -mthumb -msoft-float
 # Built for size throughout. Timed on a real SAA-2N, a sweep takes the same time as with -O2:
 # the hardware sets the pace, not the CPU. OPT=-O2 builds it the old way.
 OPT     ?= -Os
-INC     = -Idt -I$(DTDIR) -I$(BOARD) -Ihal -I$(MCULIB)/include -I$(OCM3)/include
-# mculib's debug message log is never read on this port: 256 bytes instead of 1 KB.
+INC     = -Idt -I$(DTDIR) -I$(BOARD) -Ihal -I$(OCM3)/include
+# The debug message log (hal/message_log.cpp) is never read on this port: 256 bytes instead of 1 KB.
 DEFS    = $(CONFIG) -DMESSAGELOG_SIZE=256 -DMCULIB_DEVICE_STM32F103 -DSTM32F103 -DSTM32F1 -D_XOPEN_SOURCE=600 \
           -DGD32F3_NOFPU -DGD32F303CC_NOFPU
 FLAGS   = $(ARCH) $(OPT) -g -ffast-math -fstack-protector-strong -ffunction-sections -fdata-sections \
@@ -61,15 +60,11 @@ SRCS    = $(BOARD)/board.cpp usb_serial.cpp Font5x7.c Font7x13b.c command_parser
           synthesizers.cpp uihw.cpp vna_measurement.cpp xpt2046.cpp \
           $(DTDIR)/dt_gfx.c $(DTDIR)/dt_fonts.c $(DTDIR)/dt_screens.c \
           dt/dt_core.c dt/dt_host.cpp dt/dt_v2stubs.cpp \
-          $(MCULIB)/dma_adc.cpp $(MCULIB)/dma_driver.cpp \
           hal/message_log.cpp hal/si5351.cpp
 # Objects stay in build/, also those of DipStick's shared files
 OBJS    = $(patsubst %,$(BUILD)/%.o,$(subst $(DTDIR)/,vna_modules/,$(SRCS)))
 
 ifneq ($(MAKECMDGOALS),clean)
-ifeq ($(wildcard $(MCULIB)/dma_adc.cpp),)
-$(error mculib is missing. Run: git submodule update --init)
-endif
 ifeq ($(wildcard $(OCM3)/Makefile),)
 $(error libopencm3 is missing. Run: git submodule update --init)
 endif

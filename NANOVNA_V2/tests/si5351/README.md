@@ -8,8 +8,9 @@ ranges, 300,000 random frequencies from 10 kHz to 140 MHz, and steps across the
 500 kHz, 1 MHz and 100 MHz switch points. It also makes 200,000 random calls with
 random settings.
 
-Run it with `sh tests/si5351/run.sh` from `NANOVNA_V2` (needs g++, python3 and the
-mculib submodule).
+Run it with `sh tests/si5351/run.sh` from `NANOVNA_V2`. It needs g++, python3 and a copy
+of mculib to compare with: clone it to `NANOVNA_V2/mculib` (git ignores that folder), or
+set `MCULIB` to where it is. The firmware build itself does not use it.
 
 What it shows, and why each result is expected:
 

@@ -5,8 +5,8 @@ DipStick for the **NanoVNA V2_2 with the 4" screen**, such as the Zeenko **SAA-2
 (`vna_modules/dt_*.c`), compiled with `DT_V2`. Underneath, they run on the open
 [NanoVNA V2 firmware](https://github.com/nanovna-v2/NanoVNA2-firmware) in place of NanoVNA-D.
 
-**A test build of the 4" file is out from this folder:** DipStick 2.0 test 1 for the SAA-2N, on the
-[releases page](https://github.com/HamRadioDude/NanoVNA-DipStick/releases). The port's own releases are at
+**Nothing has been released from this folder yet.** If you own one of these units, the file to
+install is the latest release of
 [ukbodypilot/NanoVNA-V2-DipStick](https://github.com/ukbodypilot/NanoVNA-V2-DipStick/releases),
 the project this folder comes from. Its
 [install guide](https://github.com/ukbodypilot/NanoVNA-V2-DipStick/blob/main/doc/INSTALL.md) also
@@ -20,8 +20,8 @@ different boards. Neither file works on them.
 
 ## Building
 
-Needs `arm-none-eabi-gcc` with newlib, and Python 3. Two libraries are git submodules, so fetch
-them once (GitHub's "Download ZIP" leaves them out):
+Needs `arm-none-eabi-gcc` with newlib, and Python 3. One library, libopencm3, is a git submodule, so fetch
+it once (GitHub's "Download ZIP" leaves them out):
 
     git submodule update --init
     make -C NANOVNA_V2                # 4"
@@ -78,7 +78,9 @@ The PC simulator covers it too: build `tools/sim/dt_sim.c` with `-DDT_V2 -DDT_V2
 | `main2.cpp` | The V2 firmware's main loop. DipStick's changes are under `#ifdef DT_V2` |
 | `board_v2_1/`, `board_v2_2/` | Pins and clocks. V2_2 is the same board as V2_1 under another name |
 | The other `.cpp`, `.hpp` and `.c` files | The V2 firmware: sweep, calibration, flash, screen, touch, USB |
-| `mculib/`, `libopencm3/` | Submodules: the libraries the V2 firmware uses |
+| `hal/` | DipStick's own hardware layer, in place of mculib ([README](hal/README.md)) |
+| `libopencm3/` | Submodule: the chip library the V2 firmware uses |
+| `tests/` | Checks of `hal/` against mculib, run on a PC |
 | `bootload_firmware.py`, `tools/` | Flashing, starting the bootloader, reading the version, and screenshots over USB |
 | `tools/emu/` | Runs the built firmware on a PC, for the V2 job's checks ([README](tools/emu/README.md)) |
 
@@ -115,10 +117,10 @@ then does not connect over USB.
   December 2019, and [this fork](https://github.com/rsrg/NanoVNA2-firmware/commit/7526a646) still
   has that commit.
 - **libopencm3**: LGPL v3 or later. **Touch driver and FFT**: MIT.
-- **mculib**: by Gabriel Tenma White. **It has no licence yet**, apart from one Apache 2.0 file.
-  [The question is open](https://github.com/gabriel-tenma-white/mculib/issues/4). It is a submodule,
-  so none of its code is in this repository, but nothing built with it should be released from here
-  until that is settled or the code is replaced. The replacement is under way in `hal/`: everything
-  but the DMA sampling is done ([hal/README.md](hal/README.md)).
+- **mculib**: the V2 firmware was written against this library by Gabriel Tenma White, which
+  [has no licence](https://github.com/gabriel-tenma-white/mculib/issues/4) apart from one Apache 2.0
+  file. **It is no longer used.** `hal/` replaces all of it with code written for DipStick under the
+  GPL v3 or later, none of it copied ([hal/README.md](hal/README.md)). The build does not fetch or
+  link mculib.
 - **The port**: ukbodypilot, GPL v3 or later, like DipStick. **The 2.8" build**:
   miertink, who maintains it and tests it on their own 2.8" V2_2.

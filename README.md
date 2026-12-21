@@ -291,13 +291,13 @@ port now lives in this repository as well, in [`NANOVNA_V2/`](NANOVNA_V2/)
 [ukbodypilot/NanoVNA-V2-DipStick](https://github.com/ukbodypilot/NanoVNA-V2-DipStick/releases),
 and report its bugs there.
 
-**Official support here is on the way.** The V2 firmware uses a small library,
-mculib, that has no license, so nothing built with it can be released from this
-repository. DipStick is rewriting those parts as its own GPL code, one piece at
-a time, each checked against the original: everything but the DMA sampling is
-done ([progress](https://github.com/HamRadioDude/NanoVNA-DipStick/blob/v2-own-libs/NANOVNA_V2/hal/README.md)).
-When it is finished, a test file goes out here for ukbodypilot and every SAA-2N
-owner to try, with ukbodypilot credited as the port's author.
+**Official support here is close.** The V2 firmware was written against a small
+library, mculib, that has no license, so nothing built with it could be released
+from this repository. DipStick has now rewritten those parts as its own GPL code,
+each checked against the original ([details](NANOVNA_V2/hal/README.md)). The last
+part, the receiver's sample path, has not run on a real unit yet. Once it has, a
+test file goes out here for every SAA-2N owner to try, with ukbodypilot credited
+as the port's author.
 
 ### Other community ports
 
@@ -813,10 +813,10 @@ kit carries both licences. Their source code, in the exact versions included,
 is on the [third-party sources](https://github.com/HamRadioDude/NanoVNA-DipStick/releases/tag/third-party-sources)
 release.
 
-**The NanoVNA V2 port** builds on mculib, which has no licence yet. Until
-that is settled or mculib is replaced, no NanoVNA V2 firmware is released
-from this repository. The replacement is under way: see
-[the NanoVNA V2_2 section](#other-hardware-nanovna-v2_2-saa-2n).
+**The NanoVNA V2 port** was written against mculib, a library with no licence.
+DipStick's builds no longer use it: every part was rewritten as DipStick's own
+GPL code in [`NANOVNA_V2/hal/`](NANOVNA_V2/hal/README.md), and mculib is no
+longer fetched or linked.
 
 - Original NanoVNA-D README: [doc/README-NanoVNA-D.md](doc/README-NanoVNA-D.md).
 
