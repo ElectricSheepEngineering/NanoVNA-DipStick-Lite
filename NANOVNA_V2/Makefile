@@ -4,7 +4,7 @@
 #   make SCREEN=28                   -> build28/NanoVNA-V2_2-2.8inch_DipStick-$(VERSION).bin
 # Needs arm-none-eabi-gcc with newlib, and Python 3 (libopencm3's build uses it).
 # The file is linked to start at 0x08004000, behind the unit's own bootloader, which is never touched.
-VERSION = V0.8-dev
+VERSION = V2.0-test1
 
 CC      = arm-none-eabi-gcc
 CXX     = arm-none-eabi-g++

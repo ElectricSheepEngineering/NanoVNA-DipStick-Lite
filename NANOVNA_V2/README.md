@@ -5,8 +5,8 @@ DipStick for the **NanoVNA V2_2 with the 4" screen**, such as the Zeenko **SAA-2
 (`vna_modules/dt_*.c`), compiled with `DT_V2`. Underneath, they run on the open
 [NanoVNA V2 firmware](https://github.com/nanovna-v2/NanoVNA2-firmware) in place of NanoVNA-D.
 
-**Nothing has been released from this folder yet.** If you own one of these units, the file to
-install is the latest release of
+**A test build of the 4" file is out from this folder:** DipStick 2.0 test 1 for the SAA-2N, on the
+[releases page](https://github.com/HamRadioDude/NanoVNA-DipStick/releases). The port's own releases are at
 [ukbodypilot/NanoVNA-V2-DipStick](https://github.com/ukbodypilot/NanoVNA-V2-DipStick/releases),
 the project this folder comes from. Its
 [install guide](https://github.com/ukbodypilot/NanoVNA-V2-DipStick/blob/main/doc/INSTALL.md) also
