@@ -16,6 +16,9 @@
 #include "../flash.hpp"
 #include "../ili9341.hpp"
 #include "../uihw.hpp"
+#ifndef DISPLAY_ST7796
+#include <board.hpp>
+#endif
 #include "../ui.hpp"
 #include "../plot.hpp"
 #include "dt_shared.h"
@@ -208,16 +211,46 @@ static uint16_t btn_status, btn_release;
 static int touch_phase;                                     // 1: a press is waiting to be reported
 static int touch_x, touch_y;
 
-static bool read_touch(int *x, int *y) {                     // calibrated landscape pixels (V2 ui.cpp)
-	uint16_t rx, ry;
-	if (!UIHW::touchPosition(rx, ry)) return false;
-	if (config.ui_options & UI_OPTIONS_TOUCH_SWAP) { uint16_t t = rx; rx = ry; ry = t; }
+#ifndef DISPLAY_ST7796
+// 2.8": PENIRQ alone is not a touch. On the real unit, a hand on the S11/S21
+// connectors couples enough noise to pull it low, and the junk position that
+// comes with it often lands on the title (HELP). A real press also shows as
+// pressure: z = Z1 + 4095 - Z2 is near 0 with nothing on the panel and in the
+// hundreds or more under a finger or stylus (the XPT2046 datasheet's touch
+// resistance measurement, as in the Stoffregen XPT2046_Touchscreen library).
+constexpr int TOUCH_Z_MIN = 300;
+static uint16_t xpt_read12(uint8_t ctrl) {                  // one 12-bit conversion, DFR, PENIRQ left on
+	board::xpt2046.spiTransfer(ctrl, 8);
+	uint32_t hi = board::xpt2046.spiTransfer(0, 8);
+	uint32_t lo = board::xpt2046.spiTransfer(0, 8);
+	return (uint16_t)((((hi << 8) | lo) >> 3) & 0x0fff);
+}
+static int touch_z(void) {
+	board::xpt2046.spiSetCS(true);
+	int z1 = xpt_read12(0xB0);                              // A = 011: Z1
+	int z2 = xpt_read12(0xC0);                              // A = 100: Z2
+	board::xpt2046.spiSetCS(false);
+	return z1 + 4095 - z2;
+}
+static bool touch_raw(uint16_t &x, uint16_t &y) {
+	return UIHW::touchPosition(x, y) && touch_z() >= TOUCH_Z_MIN;
+}
+#else
+static inline bool touch_raw(uint16_t &x, uint16_t &y) { return UIHW::touchPosition(x, y); }
+#endif
+
+static bool touch_px(int rx, int ry, int *x, int *y) {       // panel counts -> landscape pixels (V2 ui.cpp)
+	if (config.ui_options & UI_OPTIONS_TOUCH_SWAP) { int t = rx; rx = ry; ry = t; }
 	if (!config.touch_cal[2] || !config.touch_cal[3]) return false;      // not calibrated: no divide by zero
-	int px = (int(rx) - config.touch_cal[0]) * 16 / config.touch_cal[2];
-	int py = (int(ry) - config.touch_cal[1]) * 16 / config.touch_cal[3];
+	int px = (rx - config.touch_cal[0]) * 16 / config.touch_cal[2];
+	int py = (ry - config.touch_cal[1]) * 16 / config.touch_cal[3];
 	if (config.ui_options & UI_OPTIONS_FLIP) { px = LCD_WIDTH - px; py = LCD_HEIGHT - py; }
 	*x = px; *y = py;
 	return true;
+}
+static bool read_touch(int *x, int *y) {
+	uint16_t rx, ry;
+	return touch_raw(rx, ry) && touch_px(rx, ry, x, y);
 }
 
 uint8_t dt_host_next_op(void) {
@@ -265,14 +298,14 @@ void dt_touch_position(int *x, int *y) { *x = touch_x; *y = touch_y; }
 // hard to reach at the bezel, and they can't tell a panel whose X and Y are
 // swapped. The crosses are TOUCH_INSET in from the corners, and the third one
 // shows a swap.
-constexpr int TOUCH_INSET = 40;
+constexpr int TOUCH_INSET = LCD_WIDTH >= 480 ? 40 : 28;
 struct touch_pt { int x, y; };
 
 static bool touch_lifted(uint32_t us) {                     // nothing touching for this long (a bounce restarts it)
 	uint16_t x, y;                                          // never the result: a read during the lift is garbage
 	uint32_t t0 = systemTimeCounter;
 	while (systemTimeCounter - t0 < us)
-		if (UIHW::touchPosition(x, y)) return false;
+		if (touch_raw(x, y)) return false;
 	return true;
 }
 // One touch: the average of the first reads of a firm press. false: cancelled with the jog.
@@ -286,7 +319,7 @@ static bool wait_touch_raw(touch_pt *p) {
 		if (!e.isTouchPress()) continue;
 		int sx = 0, sy = 0, n = 0;
 		uint16_t x, y;
-		while (n < N && UIHW::touchPosition(x, y)) { sx += x; sy += y; n++; }
+		while (n < N && touch_raw(x, y)) { sx += x; sy += y; n++; }
 		while (!touch_lifted(100000)) {}
 		evq_r = evq_w;
 		if (n < N) continue;                                // too short: wait for another
@@ -294,30 +327,54 @@ static bool wait_touch_raw(touch_pt *p) {
 		return true;
 	}
 }
+// After a refused try: what the panel read at each cross, so an owner can send
+// a photo of it (a panel that reads differently can't be fixed blind).
+static char touch_read_txt[3][24];
+static char *put_int(char *p, int v) {
+	char t[8]; int n = 0;
+	if (v < 0) { *p++ = '-'; v = -v; }
+	do { t[n++] = char('0' + v % 10); v /= 10; } while (v && n < 7);
+	while (n) *p++ = t[--n];
+	return p;
+}
+static void touch_read_note(int i, const touch_pt &p) {
+	char *s = touch_read_txt[i];
+	*s++ = char('1' + i); *s++ = ':'; *s++ = ' ';
+	s = put_int(s, p.x); *s++ = ','; *s++ = ' ';
+	s = put_int(s, p.y); *s = 0;
+}
 static void cross_screen(int cx, int cy, const char *msg) {
 	ili9341_set_foreground(0xffff);
 	ili9341_set_background(RGB565(0, 0, 0));
 	ili9341_fill(0, 0, LCD_WIDTH, LCD_HEIGHT, 0x0000);
 	ili9341_line(cx - 16, cy, cx + 16, cy);
 	ili9341_line(cx, cy - 16, cx, cy + 16);
-	ili9341_drawstring(msg, 130, LCD_HEIGHT / 2 - 10);
-	ili9341_drawstring("Press the jog in to cancel", 130, LCD_HEIGHT / 2 + 10);
+	// 2.8": centre the longer line (26 5x7 glyphs); the 4" keeps upstream's x = 130
+	const int tx = LCD_WIDTH >= 480 ? 130 : (LCD_WIDTH - 26 * 5) / 2;
+	ili9341_drawstring(msg, tx, LCD_HEIGHT / 2 - 10);
+	ili9341_drawstring("Press the jog in to cancel", tx, LCD_HEIGHT / 2 + 10);
+	if (touch_read_txt[0][0]) {
+		ili9341_drawstring("Last try read:", tx, LCD_HEIGHT / 2 + 40);
+		for (int i = 0; i < 3; i++) ili9341_drawstring(touch_read_txt[i], tx, LCD_HEIGHT / 2 + 56 + 14 * i);
+	}
 }
 // counts over span pixels -> counts per 16 pixels, rounded
 static int touch_scale(int d, int span) { return (d * 16 + (d < 0 ? -span : span) / 2) / span; }
 static int iabs(int v) { return v < 0 ? -v : v; }
-static void touch_cal_run(void) {
+static bool touch_cal_run(void) {                           // false: cancelled with the jog
 	const int L = TOUCH_INSET, R = LCD_WIDTH - TOUCH_INSET, T = TOUCH_INSET, B = LCD_HEIGHT - TOUCH_INSET;
 	touch_pt a, b, c;                                       // upper left, upper right, lower right
 	const char *msg = "Touch the cross, 1 of 3";
+	touch_read_txt[0][0] = 0;
 	evq_r = evq_w;
 	for (;;) {
 		cross_screen(L, T, msg);
-		if (!wait_touch_raw(&a)) return;
+		if (!wait_touch_raw(&a)) return false;
 		cross_screen(R, T, "Touch the cross, 2 of 3");
-		if (!wait_touch_raw(&b)) return;
+		if (!wait_touch_raw(&b)) return false;
 		cross_screen(R, B, "Touch the cross, 3 of 3");
-		if (!wait_touch_raw(&c)) return;
+		if (!wait_touch_raw(&c)) return false;
+		touch_read_note(0, a); touch_read_note(1, b); touch_read_note(2, c);
 		bool swap = iabs(b.y - a.y) > iabs(b.x - a.x);      // along the top edge only X may change
 		if (swap) for (touch_pt *p : { &a, &b, &c }) { int t = p->x; p->x = p->y; p->y = t; }
 		int x1 = a.x, x2 = (b.x + c.x) / 2, y1 = (a.y + b.y) / 2, y2 = c.y;
@@ -337,27 +394,121 @@ static void touch_cal_run(void) {
 		if (swap) config.ui_options |= UI_OPTIONS_TOUCH_SWAP;
 		else      config.ui_options &= ~UI_OPTIONS_TOUCH_SWAP;
 		UIActions::config_save();
+		return true;
+	}
+}
+// Displays are mounted either way round in the case, so the firmware can't know which end of the screen is
+// the top, which way the jog (or the up and down buttons) runs, or on which side the ports are. Two things
+// the owner does settle all of it, held with the ports on the left or on the right, as they like.
+static uint8_t &dt_flags = config.dt._reserved[1];           // DipStick's: DT_FLAG_ROT_ALT 0x01, DT_FLAG_JOG_REV 0x02
+// 1. The same text at both ends of the screen, each the right way up for its end: touch the one that can be read
+static void turn_ask(void) {
+	ili9341_fill(0, 0, LCD_WIDTH, LCD_HEIGHT, 0x0000);
+	ili9341_fill(LCD_WIDTH / 2 - 1, 0, 3, LCD_HEIGHT, RGB565(255, 208, 0));
+	for (int r = 3; r > 0; r -= 2) {                         // lcd_set_rotation(): 3 portrait, 1 the other one
+		lcd_set_rotation(r);
+		ili9341_drawstring("Hold the unit the way you like:", 44, 60);
+		ili9341_drawstring("ports on the left or the right.", 44, 78);
+		ili9341_drawstring("Then touch this text, the one", 44, 108);
+		ili9341_drawstring("that is the right way up.", 44, 126);
+		ili9341_drawstring("Press the jog in to skip", 44, 170);
+	}
+	touch_pt p; int x, y;
+	do if (!wait_touch_raw(&p)) return; while (!touch_px(p.x, p.y, &x, &y) || (x > LCD_WIDTH / 2 - 24 && x < LCD_WIDTH / 2 + 24));
+	if (x > LCD_WIDTH / 2) dt_flags |= 0x01; else dt_flags &= ~0x01;
+	UIActions::config_save();
+}
+// 2. The right way up now: push up. The ports and the jog are both fixed to the case, so this gives the ports too
+static void jog_ask(void) {
+	ili9341_fill(0, 0, 320, 480, 0x0000);
+	for (int i = 0; i < 40; i++) ili9341_fill(160 - i, 60 + i, 2 * i + 1, 1, RGB565(255, 208, 0));
+	ili9341_fill(148, 100, 25, 60, RGB565(255, 208, 0));
+	ili9341_drawstring("Push the jog, or the button, UP:", 48, 200);
+	ili9341_drawstring("the way this arrow points", 48, 218);
+	ili9341_drawstring("Press the jog in to skip", 48, 250);
+	evq_r = evq_w;
+	for (;;) {
+		while (evq_r == evq_w) {}
+		UIHW::UIEvent e = evq[evq_r];
+		evq_r = (evq_r + 1) & 15;
+		if (e.button == UIHW::UIEventButtons::LeverCenter && e.type == UIHW::UIEventTypes::Click) return;
+		if (!e.isJogLeft() && !e.isJogRight()) continue;
+		bool right = e.isJogRight(), alt = dt_flags & 0x01;
+		// dt_ui_input(): right is the next row, left the one before, and the other portrait swaps them. Up is the one before.
+		if (right != alt) dt_flags |= 0x02; else dt_flags &= ~0x02;
+		// Up by "right": the ports are on the right, PORT 1 below. By "left": on the left, PORT 1 on top.
+		// Kept for the landscape picture, so it stays true when Settings > Screen turns the screen.
+		if (right != alt) config.ui_options |= UI_OPTIONS_PORTS_TOP; else config.ui_options &= ~UI_OPTIONS_PORTS_TOP;
+		UIActions::config_save();
+		for (uint32_t t0 = systemTimeCounter; systemTimeCounter - t0 < 300000; )   // held, it repeats: let it go first
+			if (evq_r != evq_w) { evq_r = evq_w; t0 = systemTimeCounter; }
 		return;
 	}
 }
+// For the calibration picture: are the ports on the left as the screen is turned now?
+bool dt_ports_left(void) {
+	bool top = config.ui_options & UI_OPTIONS_PORTS_TOP, alt = dt_flags & 0x01;
+	return top == alt;
+}
 // DipStick leaves turning the screen to its host since DT-1.16: landscape for the
 // crosses, then back to portrait and redraw, also when the jog cancels.
+// The set-up after the crosses (turn_ask, jog_ask) is drawn for the 4" screen; the 2.8" has
+// its own first-start check in dt_ui.c and keeps the crosses alone.
 void ui_touch_cal_exec(void) {
 	dt_ui_landscape(true);
-	touch_cal_run();
+	bool done = touch_cal_run();
+#ifdef DISPLAY_ST7796
+	if (done) turn_ask();
+#endif
 	dt_ui_landscape(false);
+#ifdef DISPLAY_ST7796
+	if (done) jog_ask();
+#else
+	(void)done;
+#endif
 }
+static bool touch_needs_cal(void) {                          // globals.cpp's defaults, as they were built in
+	static const int16_t def[4] =
+#ifndef DISPLAY_ST7796
+		{ 1950, 1900, -90, -120 };
+#else
+		{ 1977, 1945, -61, -91 };
+#endif
+	return !memcmp(config.touch_cal, def, sizeof def) && !(config.ui_options & UI_OPTIONS_TOUCH_SWAP);
+}
+// A skip is kept: a touch panel that can't be calibrated must not stop the unit at every start
+void dt_first_start(void) {
+#ifndef DISPLAY_ST7796
+	return;                                                  // 2.8": dt_ui_start() asks for the crosses itself
+#endif
+	if (!touch_needs_cal() || (config.ui_options & UI_OPTIONS_SETUP_SKIPPED)) return;
+	ui_touch_cal_exec();
+	if (!touch_needs_cal()) return;
+	config.ui_options |= UI_OPTIONS_SETUP_SKIPPED;
+	UIActions::config_save();
+}
+#ifndef DISPLAY_ST7796
+// 2.8": the touch is still on the V2 default from globals.cpp. That default is
+// generic: on a panel with other offsets, or X and Y swapped, taps land
+// elsewhere (on the title, which opens HELP). Only the three crosses find this
+// unit's values; once they are saved the numbers no longer match the default.
+int dt_touch_needs_cal(void) {
+	return config.touch_cal[0] == 1950 && config.touch_cal[1] == 1900 &&
+	       config.touch_cal[2] == -90 && config.touch_cal[3] == -120 &&
+	       !(config.ui_options & UI_OPTIONS_TOUCH_SWAP);
+}
+#endif
 // USB commands here are handled between draws, never queued behind one: nothing to wait for
 bool dt_console_waiting(void) { return false; }
 void dt_ui_mode_normal(void) {}
 // The bootloader never touches the screen and the panel keeps its picture
 // through the reset, so draw what the bootloader can't: like the stock
 // firmware's DFU text, this stays up until the unit restarts. Drawn in the
-// current (portrait, 320 x 480) rotation: the driver doesn't clip to LCD_WIDTH.
+// current portrait rotation: the driver doesn't clip to LCD_WIDTH.
 void ui_enter_dfu(void) {
 	ili9341_spi_wait_bulk();
 	ili9341_spi_buffer = ili9341_spi_buffers;
-	ili9341_fill(0, 0, 320, 480, RGB565(0, 0, 0));
+	ili9341_fill(0, 0, LCD_HEIGHT, LCD_WIDTH, RGB565(0, 0, 0));   // portrait
 	ili9341_set_background(RGB565(0, 0, 0));
 	ili9341_set_foreground(RGB565(255, 212, 0));            // DipStick yellow
 	ili9341_drawstring_size("FIRMWARE", 16, 40, 3);
