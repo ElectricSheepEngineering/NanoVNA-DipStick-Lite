@@ -22,7 +22,7 @@ installer at nanovna-dipstick.com, are run by their own authors.
 |---|---|---|---|
 | **NanoVNA-H4** (4" screen) | **Yes** | [DT-2.01](../../releases/tag/DT-2.01) | [Install it on an H4](#install) |
 | **NanoVNA-H** (2.8" screen) | **Yes.** It is called DipStick Lite | [Lite 0.16](../../releases/tag/lite-0.16). In testing: [0.18 test 4](../../releases/tag/lite-0.18-test4) | [Install DipStick Lite](#dipstick-lite-for-the-28-nanovna-h) |
-| **NanoVNA-F V2** | Yes, but still experimental | Rev.C: [2.0](../../releases/tag/fv2-revc-2.0), released. Rev.D: [V0.17](../../releases/tag/fv2-0.17), with [2.0 test 8](../../releases/tag/fv2-2.0-test8) in testing | [Read this first](#other-hardware-nanovna-f-v2-experimental) |
+| **NanoVNA-F V2** | Yes | Rev.D: [2.0](../../releases/tag/fv2-2.0). Rev.C: [2.0](../../releases/tag/fv2-revc-2.0) | [Read this first](#other-hardware-nanovna-f-v2-experimental) |
 | **NanoVNA-F V3** | Yes. Two V3s have passed it; nobody on the project owns one | [2.0](../../releases/tag/fv3-2.0) | [Read this first](NANOVNA_F_V2/README.md#nanovna-f-v3-experimental-build) |
 | **NanoVNA-F** (the original) or **DeepVNA 101** | Yes, but still experimental | [V0.2](../../releases/tag/f-0.2) | [Read this first](#other-hardware-the-original-nanovna-f-experimental) |
 | **SAA-2N** (NanoVNA V2_2) | Yes, ukbodypilot's port, released here | [2.0](../../releases/tag/saa2n-2.0) | [Read this first](#other-hardware-nanovna-v2_2-saa-2n) |
@@ -30,7 +30,7 @@ installer at nanovna-dipstick.com, are run by their own authors.
 | **NanoVNA-H4 PLUS** | Not yet | None | [Follow it here](../../issues/223) |
 | Anything else | No | | |
 
-DipStick 2.0 (the PORT 2 screens and Custom range) is released on the H4, the NanoVNA-F V3, the LiteVNA 64, the NanoVNA-F V2 Rev.C and the SAA-2N. The NanoVNA-F V2 Rev.D is in testing.
+DipStick 2.0 (the PORT 2 screens and Custom range) is released on the H4, the NanoVNA-F V2 (Rev.D and Rev.C), the NanoVNA-F V3, the LiteVNA 64 and the SAA-2N.
 On the other units it is in testing or not built yet.
 
 Not sure which one you have? The name is printed on the back of the unit, and
@@ -92,7 +92,7 @@ everything works counts as much as a bug report.
 |---|---|---|
 | An H4 | Install [DT-2.01](../../releases/tag/DT-2.01) and say how it goes, good or bad. Choke Check on 6m and 2m is the new part | [#147](../../issues/147) |
 | A 2.8" H | Try [Lite 0.18 test 4](../../releases/tag/lite-0.18-test4) | [#218](../../issues/218) |
-| A NanoVNA-F V2 with a Rev.D board | Try [DipStick 2.0 test 8](../../releases/tag/fv2-2.0-test8), the F V2 build with the PORT 2 screens. One Rev.D has passed it, and a second is what it needs: read its notes first | [#187](../../issues/187) |
+| A NanoVNA-F V2 with a Rev.D board | [2.0](../../releases/tag/fv2-2.0) is released. Both full passes are on screen 00 40 00, so a report from a board with another screen number is the most useful | [#187](../../issues/187) |
 | A NanoVNA-F V2 with a Rev.C or C3 board | [Rev.C 2.0](../../releases/tag/fv2-revc-2.0) is released. Reports are still welcome, with your screen ID | [#187](../../issues/187) |
 | A NanoVNA-F V3 | [2.0](../../releases/tag/fv3-2.0) is released, with the PORT 2 screens. Only LMX-type V3s have reported so far: a MAX-type report is welcome | A [new issue](../../issues/new/choose) |
 | An original NanoVNA-F or a DeepVNA 101 | Run [V0.2](../../releases/tag/f-0.2) and say what works. Colors inverted? Run the [check file](../../releases/tag/f-check-1) | [#52](../../issues/52) |
@@ -220,26 +220,24 @@ velocity factor. Handy for odd or home-made transmission lines.
 
 Have a SYSJOINT **NanoVNA-F V2** (4.3" screen, up to 3 GHz)? A port is under way
 in [`NANOVNA_F_V2/`](NANOVNA_F_V2/): DipStick as its own firmware for that board,
-installed through the unit's own update drive. The current experimental build,
-**V0.17**, is a pre-release on the Releases page. There are two files: Rev.D
-boards take `NanoVNA-FV2_DipStick-V0.17.bin`, Rev.C boards take
-`NanoVNA-FV2-RevC_DipStick-V0.17.bin` (the stock firmware's About screen shows
+installed through the unit's own update drive. **DipStick 2.0 is released for
+both boards**, as two files: Rev.D boards take
+[2.0 for the Rev.D](../../releases/tag/fv2-2.0), Rev.C boards take
+[2.0 for the Rev.C](../../releases/tag/fv2-revc-2.0) (the stock firmware's About screen shows
 which you have on its Hardware line). Rename the file to `update.bin` and copy it to the
 update drive. F V2 units are built with several different LCD panels: check the
 screen ID note in its README before you install. Its README has the full install steps, how to go back to the stock
-firmware, and what is known about the hardware. From the next version it talks to PC programs such as
+firmware, and what is known about the hardware. It talks to PC programs such as
 NanoVNA-Saver over USB (see the port's README).
 
-**DipStick 2.0: released for the Rev.C, in testing for the Rev.D.**
-[Rev.C: 2.0](../../releases/tag/fv2-revc-2.0) is released, after Rev.C owners
-tested it. [Rev.D: 2.0 test 8](../../releases/tag/fv2-2.0-test8) is still a test
-build. They bring what DipStick 2.0
+**What 2.0 brings.** Both releases came out after owners tested them on their
+own units. They bring what DipStick 2.0
 has on the H4 to the F V2: the PORT 2 screens (Loss / Gain, Filter Check, Choke Check), a
 Custom range and the resonance marks. Take the file for your board: the start screen's
 Hardware line says Rev.C or Rev.D. The Rev.C build also corrects that board's readings,
 so it is worth taking over any earlier Rev.C build. The rough "1 MHz to 1 GHz"
 calibration is on the Rev.D only. Few units are behind either file, and
-the PORT 2 measuring is new code, so read a build's notes before you install it.
+the PORT 2 measuring is new code, so read a release's notes before you install it.
 
 **User manual:** [DipStick for NanoVNA-F V2 User Manual (PDF)](doc/DipStick-FV2-User-Manual.pdf).
 
