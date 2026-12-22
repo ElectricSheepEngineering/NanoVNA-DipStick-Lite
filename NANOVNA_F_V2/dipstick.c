@@ -832,10 +832,15 @@ static void ui_mode_normal(void) { ui_mode = UI_NORMAL; }
 //------------------------------------------------------------------------------
 // Battery, screen
 //------------------------------------------------------------------------------
+// Rev.D measures the cell behind a diode, about 0.3 V low (a full cell read 3.83 to 3.92 V, issue #192).
+// Rev.C does not: its pin reads the cell itself (4.01 V near full on romeo-echo-mike's unit, and 100%
+// at a true 3.9 V with the correction on tech255's, issue #187), so nothing is added there.
 #if defined(DT_FV3) || defined(DT_DEEPVNA)
 #define DT_FV2_BAT_DROP_MV 0        // the V3's released 2.0 file has no correction; its gauge is still to be put right (#296)
+#elif defined(DT_FV2_REVC)
+#define DT_FV2_BAT_DROP_MV 0
 #else
-#define DT_FV2_BAT_DROP_MV 300      // the diode between the cell and the point the F V2 family measures
+#define DT_FV2_BAT_DROP_MV 300
 #endif
 static int adc_vbat_read(void) {
   static uint32_t next; static int mv;
@@ -859,8 +864,7 @@ static int adc_vbat_read(void) {
     // load, and one eleventh of that is near the converter's step). Average over about 16 seconds.
     mv = mv ? (mv * 7 + now_mv + 4) / 8 : now_mv;
 #else
-    // PC0 sees half of what is behind a diode, about 0.3 V under the cell: a full cell read 3.83 to
-    // 3.92 V on three units (two F V2 and an F V3), so the gauge stopped at 70 to 80% (issues #192, #296)
+    // PC0 sees half the cell, less a diode's drop on Rev.D (DT_FV2_BAT_DROP_MV above)
     mv = pin * 2 + DT_FV2_BAT_DROP_MV;
 #endif
     next = t + 2000;
