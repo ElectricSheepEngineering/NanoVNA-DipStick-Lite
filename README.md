@@ -298,7 +298,7 @@ The V2 firmware was written against a small library, mculib, that has no
 license, so nothing built with it could be released from this repository.
 DipStick has rewritten those parts as its own GPL code, each checked against
 the original, and the released file is built without mculib
-([details](https://github.com/HamRadioDude/NanoVNA-DipStick/blob/saa2n-own-libs/NANOVNA_V2/hal/README.md)).
+([details](NANOVNA_V2/hal/README.md)).
 ukbodypilot, the port's author, ran it on his SAA-2N before it was released.
 One unit has run it so far, so a report from a second is welcome. His own
 builds stay on
@@ -820,10 +820,10 @@ kit carries both licences. Their source code, in the exact versions included,
 is on the [third-party sources](https://github.com/HamRadioDude/NanoVNA-DipStick/releases/tag/third-party-sources)
 release.
 
-**The NanoVNA V2 port** builds on mculib, which has no licence yet. Until
-that is settled or mculib is replaced, no NanoVNA V2 firmware is released
-from this repository. The replacement is under way: see
-[the NanoVNA V2_2 section](#other-hardware-nanovna-v2_2-saa-2n).
+**The NanoVNA V2 port** was written against mculib, a library with no licence.
+DipStick's builds no longer use it: every part was rewritten as DipStick's own
+GPL code in [`NANOVNA_V2/hal/`](NANOVNA_V2/hal/README.md), and mculib is no
+longer fetched or linked.
 
 - Original NanoVNA-D README: [doc/README-NanoVNA-D.md](doc/README-NanoVNA-D.md).
 

@@ -1,10 +1,10 @@
 # DipStick for the NanoVNA V2_2 / SAA-2N with the 4" screen (GigaDevice GD32F303CC).
-#   git submodule update --init      once, after cloning: fetches mculib and libopencm3
+#   git submodule update --init      once, after cloning: fetches libopencm3
 #   make                             -> build/NanoVNA-V2_2-4inch_DipStick-$(VERSION).bin
 #   make SCREEN=28                   -> build28/NanoVNA-V2_2-2.8inch_DipStick-$(VERSION).bin
 # Needs arm-none-eabi-gcc with newlib, and Python 3 (libopencm3's build uses it).
 # The file is linked to start at 0x08004000, behind the unit's own bootloader, which is never touched.
-VERSION = V0.8-dev
+VERSION = V2.0-test2
 
 CC      = arm-none-eabi-gcc
 CXX     = arm-none-eabi-g++
@@ -14,7 +14,6 @@ SIZE    = arm-none-eabi-size
 
 BOARD   = board_v2_2
 DTDIR   = ../vna_modules
-MCULIB  = mculib
 OCM3    = libopencm3
 OCM3LIB = $(OCM3)/lib/libopencm3_gd32f3_nofpu.a
 LD      = gd32f303cc_with_bootloader_saa2n.ld
@@ -29,19 +28,23 @@ else
 BUILD   = build
 OUT     = $(BUILD)/NanoVNA-V2_2-4inch_DipStick-$(VERSION)
 PANEL   = -DDISPLAY_ST7796 -DDEFAULT_UI_OPTIONS=1
+# DipStick 2.0's features, tried on a real SAA-2N. They are set here and not in a header because
+# dt_screens.c sees only dt_screens.h and they change the screens' shared structures: every file
+# must be built with the same set. DT_CAL_EVERYTHING is left out: its slot is the V2's 1 to 3 GHz.
+DT_FEATURES ?= -DDT_CUSTOM_RANGE -DDT_TUNE_UNCAL -DDT_RES_MARK -DDT_ADVICE_GATE -DDT_S21 -DDT_CHOKE_JIG
 endif
 
 # The screen, and the flash layout: five 12 KB calibration slots from 0x08031000.
 # DEFAULT_UI_OPTIONS=1 is the SAA-2N's panel, which is fitted the other way up.
-CONFIG  = -DDT_V2 -DDT_HOST_PORT_ARROW $(PANEL) \
+CONFIG  = -DDT_V2 -DDT_HOST_PORT_ARROW $(PANEL) $(DT_FEATURES) \
           -DSWEEP_POINTS_MAX=201 -DSAVEAREA_MAX=5 -DSAVEAREA_BYTES_CFG=12288 -DAPP_FLASH_END=0x08030000
 
 ARCH    = -mcpu=cortex-m4 -mthumb -msoft-float
 # Built for size throughout. Timed on a real SAA-2N, a sweep takes the same time as with -O2:
 # the hardware sets the pace, not the CPU. OPT=-O2 builds it the old way.
 OPT     ?= -Os
-INC     = -Idt -I$(DTDIR) -I$(BOARD) -I$(MCULIB)/include -I$(OCM3)/include
-# mculib's debug message log is never read on this port: 256 bytes instead of 1 KB.
+INC     = -Idt -I$(DTDIR) -I$(BOARD) -Ihal -I$(OCM3)/include
+# The debug message log (hal/message_log.cpp) is never read on this port: 256 bytes instead of 1 KB.
 DEFS    = $(CONFIG) -DMESSAGELOG_SIZE=256 -DMCULIB_DEVICE_STM32F103 -DSTM32F103 -DSTM32F1 -D_XOPEN_SOURCE=600 \
           -DGD32F3_NOFPU -DGD32F303CC_NOFPU
 FLAGS   = $(ARCH) $(OPT) -g -ffast-math -fstack-protector-strong -ffunction-sections -fdata-sections \
@@ -52,20 +55,16 @@ LDFLAGS = $(ARCH) -T$(LD) -static -nostartfiles -Wl,--exclude-libs,libssp -Wl,--
           -Wl,--print-memory-usage -L$(OCM3)/lib
 LDLIBS  = -Wl,--start-group -lgcc -lnosys -Wl,--end-group -lm -lopencm3_gd32f3_nofpu
 
-SRCS    = $(BOARD)/board.cpp Font5x7.c Font7x13b.c command_parser.cpp common.cpp fft.cpp flash.cpp \
+SRCS    = $(BOARD)/board.cpp usb_serial.cpp Font5x7.c Font7x13b.c command_parser.cpp common.cpp fft.cpp flash.cpp \
           gain_cal.cpp globals.cpp ili9341.cpp main2.cpp numfont20x22.c sin_rom.cpp stream_fifo.cpp \
           synthesizers.cpp uihw.cpp vna_measurement.cpp xpt2046.cpp \
           $(DTDIR)/dt_gfx.c $(DTDIR)/dt_fonts.c $(DTDIR)/dt_screens.c \
           dt/dt_core.c dt/dt_host.cpp dt/dt_v2stubs.cpp \
-          $(MCULIB)/dma_adc.cpp $(MCULIB)/dma_driver.cpp $(MCULIB)/fastwiring.cpp \
-          $(MCULIB)/message_log.cpp $(MCULIB)/printf.cpp $(MCULIB)/si5351.cpp $(MCULIB)/usbserial.cpp
+          hal/message_log.cpp hal/si5351.cpp
 # Objects stay in build/, also those of DipStick's shared files
 OBJS    = $(patsubst %,$(BUILD)/%.o,$(subst $(DTDIR)/,vna_modules/,$(SRCS)))
 
 ifneq ($(MAKECMDGOALS),clean)
-ifeq ($(wildcard $(MCULIB)/fastwiring.cpp),)
-$(error mculib is missing. Run: git submodule update --init)
-endif
 ifeq ($(wildcard $(OCM3)/Makefile),)
 $(error libopencm3 is missing. Run: git submodule update --init)
 endif
