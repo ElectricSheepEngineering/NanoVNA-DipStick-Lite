@@ -230,7 +230,7 @@ static void soft_keys(const dt_model_t *m) {
     dt_color_t c = main ? T->on_accent : T->accent_text;
     if (m->keys[k][0] == DT_KEY_DOWN[0])    tri_down(x + w / 2, DT_KEYS_Y + DT_KEYS_H / 2, 9, c);
     else if (m->keys[k][0] == DT_KEY_UP[0]) tri_up(x + w / 2, DT_KEYS_Y + DT_KEYS_H / 2, 9, c);
-#ifdef DT_V2
+#if defined(DT_V2) && defined(DT_FV2)   // not the plain V2 ports yet: their released 2.0 file predates this
     // A word too wide for its key (MEASURE in Choke Check's row of five, found on a Rev.D with 2.0
     // test 1) is drawn in the lighter type, and in the small one if that is still too wide, so it
     // keeps a margin inside the button. (The H4's keys are left as released; same fault there.)
@@ -1382,7 +1382,7 @@ static void build_rx_chart(const dt_model_t *m) {
 #ifdef DT_S21
 // What a PORT 2 screen says when it cannot measure yet: the band's calibration has no THRU step
 // (need 1), or nothing calibrated covers the band (need 2)
-#ifndef DT_V2
+#if !defined(DT_V2) || !defined(DT_FV2)   // the plain V2 ports (the SAA-2N) too: as released in their 2.0, fixed at their next version
 // The H4, as released in DT-2.0. (It has the fault described below as well: its first message
 // takes three lines too. Left as released here; to be fixed in the H4's next version.)
 static void s21_need(const dt_model_t *m, int y) {

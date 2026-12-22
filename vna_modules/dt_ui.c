@@ -88,7 +88,7 @@ _Static_assert(DTM_FILT_NOSIG == DT_FILT_NOSIG && DTM_FILT_NOTCH == DT_FILT_NOTC
 #else
 enum { A_SMITH, A_RX, A_COAXT, A_COUNT };   // the SWR Chart is on the main menu: an SWR curve is a beginner's view too
 #endif
-#if defined(DT_V2) && !defined(DT_S21)
+#if defined(DT_V2) && (!defined(DT_S21) || defined(DT_FV2))   // the F V2 family keeps the text its released 2.0 files carry
 #define DT_VERSION "DT-1.17"      // the DipStick these ports were last brought up to; they show their own version
 #else
 #define DT_VERSION "DT-2.01"      // shown on the H4's About screen (keep main.c's "info" text in step), and on the
