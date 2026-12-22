@@ -254,6 +254,27 @@ holds on all three ranges; before that, the 800 to 1000 MHz range could miss it.
 Screw each part fully home before you measure. A part that is only resting on
 the connector reads like an open, and that looks like a wrong part.
 
+## Calibration says "OPEN and SHORT match", or my SHORT reads like an open
+
+The unit cannot tell the open from the short, so it refuses the calibration
+instead of saving a bad one. Check these, easiest first:
+
+1. **Each part is screwed fully home**, and it is the right part.
+2. **The PORT 1 connector is worn.** SMA sockets wear with use, and a center
+   socket that no longer grips means the part you screw on is not really
+   connected. Fit the standards through a short SMA cable or an adapter and
+   calibrate again. One H4 that failed every calibration passed all of them
+   this way, on the unmodified firmware
+   ([issue 317](https://github.com/HamRadioDude/NanoVNA-DipStick/issues/317)).
+   Leaving an adapter on PORT 1 as a "connector saver" protects the socket.
+3. **The Generator chip setting is wrong** (see the entry above). That gives
+   bad readings above 300 MHz.
+
+If it still fails, try the stock firmware on the same unit. If the stock
+firmware also cannot calibrate, or its readings for open, short and load look
+alike, the fault is in the unit and not in DipStick. Open an issue with your
+model and hardware version either way.
+
 ## Antenna Check says "NO DIP" (or "dummy load") on my antenna
 
 That message means the SWR barely changes across the sweep. For broadband
