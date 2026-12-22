@@ -21,12 +21,12 @@ installer at nanovna-dipstick.com, are run by their own authors.
 | Your unit | Does DipStick run on it? | Newest build | What to do |
 |---|---|---|---|
 | **NanoVNA-H4** (4" screen) | **Yes** | [DT-2.01](../../releases/tag/DT-2.01) | [Install it on an H4](#install) |
-| **NanoVNA-H** (2.8" screen) | **Yes.** It is called DipStick Lite | [Lite 0.16](../../releases/tag/lite-0.16). In testing: [0.18 test 4](../../releases/tag/lite-0.18-test4) | [Install DipStick Lite](#dipstick-lite-for-the-28-nanovna-h) |
+| **NanoVNA-H** (2.8" screen) | **Yes.** It is called DipStick Lite | [Lite 0.16](../../releases/tag/lite-0.16). In testing: [0.18 test 5](../../releases/tag/lite-0.18-test5) | [Install DipStick Lite](#dipstick-lite-for-the-28-nanovna-h) |
 | **NanoVNA-F V2** | Yes | Rev.D: [2.0](../../releases/tag/fv2-2.0). Rev.C: [2.0](../../releases/tag/fv2-revc-2.0) | [Read this first](#other-hardware-nanovna-f-v2-experimental) |
 | **NanoVNA-F V3** | Yes. Two V3s have passed it; nobody on the project owns one | [2.0](../../releases/tag/fv3-2.0) | [Read this first](NANOVNA_F_V2/README.md#nanovna-f-v3-experimental-build) |
-| **NanoVNA-F** (the original) or **DeepVNA 101** | Yes, but still experimental | [V0.2](../../releases/tag/f-0.2) | [Read this first](#other-hardware-the-original-nanovna-f-experimental) |
+| **NanoVNA-F** (the original) or **DeepVNA 101** | Yes, but still experimental | [V0.2](../../releases/tag/f-0.2). In testing for the DeepVNA 101: [V0.5 test 3](../../releases/tag/deepvna-0.5-test3) | [Read this first](#other-hardware-the-original-nanovna-f-experimental) |
 | **SAA-2N** (NanoVNA V2_2) | Yes, ukbodypilot's port, released here | [2.0](../../releases/tag/saa2n-2.0) | [Read this first](#other-hardware-nanovna-v2_2-saa-2n) |
-| **LiteVNA 64** | Yes. Three units have passed it; nobody on the project owns one | [2.0](../../releases/tag/litevna64-2.0) | [Read this first](../../releases/tag/litevna64-2.0) |
+| **LiteVNA 64** | Yes. Three units have passed it; nobody on the project owns one | [2.0](../../releases/tag/litevna64-2.0). In testing: [2.1 test 1](../../releases/tag/litevna64-2.1-test1), to 6.3 GHz | [Read this first](../../releases/tag/litevna64-2.0) |
 | **NanoVNA-H4 PLUS** | Not yet | None | [Follow it here](../../issues/223) |
 | Anything else | No | | |
 
@@ -91,12 +91,12 @@ everything works counts as much as a bug report.
 | If you own | This would help | Report it on |
 |---|---|---|
 | An H4 | Install [DT-2.01](../../releases/tag/DT-2.01) and say how it goes, good or bad. Choke Check on 6m and 2m is the new part | [#147](../../issues/147) |
-| A 2.8" H | Try [Lite 0.18 test 4](../../releases/tag/lite-0.18-test4) | [#218](../../issues/218) |
+| A 2.8" H | Try [Lite 0.18 test 5](../../releases/tag/lite-0.18-test5), which has not run on a unit yet | [#218](../../issues/218) |
 | A NanoVNA-F V2 with a Rev.D board | [2.0](../../releases/tag/fv2-2.0) is released. Both full passes are on screen 00 40 00, so a report from a board with another screen number is the most useful | [#187](../../issues/187) |
-| A NanoVNA-F V2 with a Rev.C or C3 board | [Rev.C 2.0](../../releases/tag/fv2-revc-2.0) is released. Reports are still welcome, with your screen ID | [#187](../../issues/187) |
+| A NanoVNA-F V2 with a Rev.C or C3 board | [Rev.C 2.0](../../releases/tag/fv2-revc-2.0) is released. If you have a 30 or 40 dB attenuator, [Rev.C 2.1 test 1](../../releases/tag/fv2-revc-2.1-test1) wants a Loss / Gain reading with it | [#187](../../issues/187) |
 | A NanoVNA-F V3 | [2.0](../../releases/tag/fv3-2.0) is released, with the PORT 2 screens. Only LMX-type V3s have reported so far: a MAX-type report is welcome | A [new issue](../../issues/new/choose) |
-| An original NanoVNA-F or a DeepVNA 101 | Run [V0.2](../../releases/tag/f-0.2) and say what works. Colors inverted? Run the [check file](../../releases/tag/f-check-1) | [#52](../../issues/52) |
-| A LiteVNA 64 | [2.0](../../releases/tag/litevna64-2.0) is released, with the PORT 2 screens. Read its warning about going back to the stock firmware first. Reports on Filter Check and Choke Check are welcome | [#25](../../issues/25) |
+| An original NanoVNA-F or a DeepVNA 101 | Run [V0.2](../../releases/tag/f-0.2) and say what works. On a DeepVNA 101, try [V0.5 test 3](../../releases/tag/deepvna-0.5-test3), inksmudge16's port with the PORT 2 screens. Colors inverted? Run the [check file](../../releases/tag/f-check-1) | [#52](../../issues/52) |
+| A LiteVNA 64 | [2.0](../../releases/tag/litevna64-2.0) is released, with the PORT 2 screens. Read its warning about going back to the stock firmware first. Reports on Filter Check and Choke Check are welcome. [2.1 test 1](../../releases/tag/litevna64-2.1-test1) adds tuning to 6.3 GHz and needs units to run it | [#25](../../issues/25) |
 | An H4 PLUS | Say you would run a test file when there is one | [#223](../../issues/223) |
 
 How to report a test, in plain steps: [RELEASING.md](RELEASING.md).
