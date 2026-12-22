@@ -15,7 +15,7 @@ manuals go deeper: [H4](doc/DipStick-User-Manual.pdf),
 | SYSJOINT **NanoVNA-F V2**, Rev.C board | Its own file (`NanoVNA-FV2-RevC_DipStick-Vx.y.bin`) | Experimental; tested on one unit |
 | SYSJOINT **NanoVNA-F V3** | `NanoVNA-FV3_DipStick-Vx.y.bin` | Experimental; has run on two owners' units. For owners willing to test: [read this first](NANOVNA_F_V2/README.md#nanovna-f-v3-experimental-build) |
 | Original **NanoVNA-F** / **DeepVNA 101** (BH5HNU / Deepelec), hardware 2.2, 2.3, 3.1, 3.2 (not 3.1 units with bootloader v2.0.1) | `NanoVNA-F_DipStick-Vx.y.bin` | Experimental; ran on six owners' units. [Read this first](NANOVNA_F/README.md) |
-| **NanoVNA V2_2**, such as the Zeenko **SAA-2N** | [ukbodypilot's port](https://github.com/ukbodypilot/NanoVNA-V2-DipStick) | Unofficial; report its bugs there |
+| **NanoVNA V2_2** with the 4" screen, such as the Zeenko **SAA-2N** | `NanoVNA-V2_2-4inch_DipStick-Vx.y.bin` | [ukbodypilot's port](https://github.com/ukbodypilot/NanoVNA-V2-DipStick), released here as 2.0. One owner's unit has run it |
 
 The files are on the [Releases](../../releases) page. The H4 file gives an H a
 blank screen and the other way round, so check the name before you flash.
