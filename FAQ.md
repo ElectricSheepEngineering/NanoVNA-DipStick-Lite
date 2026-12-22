@@ -256,8 +256,9 @@ the connector reads like an open, and that looks like a wrong part.
 
 ## Calibration says "OPEN and SHORT match", or my SHORT reads like an open
 
-The unit cannot tell the open from the short, so it refuses the calibration
-instead of saving a bad one. Check these, easiest first:
+The unit cannot tell the open from the short, so it warns you instead of
+quietly saving a bad calibration. Pressing IGNORE keeps it anyway, and the
+readings will then be wrong. Check these, easiest first:
 
 1. **Each part is screwed fully home**, and it is the right part.
 2. **The PORT 1 connector is worn.** SMA sockets wear with use, and a center
