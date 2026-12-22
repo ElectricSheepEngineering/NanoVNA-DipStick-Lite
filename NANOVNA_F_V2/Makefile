@@ -2,7 +2,7 @@
 #   make            -> build/NanoVNA-FV2_DipStick-$(VERSION).bin         (Rev.D)
 #   make REVC=1     -> build/NanoVNA-FV2-RevC_DipStick-$(VERSION).bin    (Rev.C)
 #   make V3=1       -> build/NanoVNA-FV3_DipStick-$(V3VERSION).bin        (NanoVNA-F V3: V0.2 has run on six real units)
-#   make DEEPVNA=1  -> build/DeepVNA-101_DipStick-$(DVVERSION).bin       (Deepelec DeepVNA 101 HW3.2: never run on a real unit)
+#   make DEEPVNA=1  -> build/DeepVNA-101_DipStick-$(DVVERSION).bin       (Deepelec DeepVNA 101 HW3.2: run on real units; USB console as the F V2's)
 # To install: rename the file to update.bin, power on holding the middle key, copy it to the drive
 # that appears, power off and on. (The unit's bootloader only looks for a file called update.bin.)
 CC      = arm-none-eabi-gcc
@@ -48,10 +48,9 @@ RF      = rf_v3.c
 OUT     = build/NanoVNA-FV3_DipStick-$(V3VERSION)
 endif
 
-DVVERSION = V0.2.3
+DVVERSION = V0.5-test3
 ifeq ($(DEEPVNA),1)
-DEFS   := $(filter-out -DDT_FV2_USB,$(DEFS)) -DDT_DEEPVNA
-USB     =
+DEFS   += -DDT_DEEPVNA -DDT_SWR_COLORS -DTXQ=1024u   # the USB console stays (usb.c, -DDT_FV2_USB): Rev.C's smaller queue, 64 KB RAM
 LD      = link_deepvna.ld
 RF      = rf_deepvna.c
 OUT     = build/DeepVNA-101_DipStick-$(DVVERSION)

@@ -12,8 +12,8 @@
 #endif
 // DipStick 2.0 for the F V2 (Rev.C and Rev.D) and the F V3: the PORT 2 screens, the resonance marks
 // and the jig. Rev.C fits them now that #349 builds it for size; the V3's receiver has a PORT 2
-// input too (rf_v3.c). (The DeepVNA 101 keeps the feature set its own releases were tested with.)
-#if defined(DT_FV2) && !defined(DT_F1) && !defined(DT_DEEPVNA)
+// input too (rf_v3.c). The DeepVNA 101 from V0.5 too: PORT 2 through its codec's IN1, below DT_S21_MAX_HZ.
+#if defined(DT_FV2) && !defined(DT_F1)
 #define DT_S21
 #define DT_RES_MARK
 #define DT_CHOKE_JIG
@@ -81,7 +81,11 @@ enum { DT_CHART_SWR = 0, DT_CHART_SMITH, DT_CHART_RX, DT_CHART_COUNT,
 #define DTM_OPEN       0x40
 #define DTM_VALID      0x80
 
+#ifdef DT_DEEPVNA
+#define DT_LIST_MAX   14             // Settings has Units and Antenna trim too; its unlisted entries still need a row each
+#else
 #define DT_LIST_MAX   12
+#endif
 extern uint8_t dt_help_clipped;      // set by the last help page drawn if any of its text did not make it
 #define DT_COAX_LIST_MAX 12          // Cable Check selector: one row per coax type
 // Glyphs outside ASCII in the DipStick fonts
@@ -140,6 +144,9 @@ typedef struct {
   uint8_t ref_n;
   uint32_t ref_f0, ref_f1;
   const char *ref_label;       // e.g. "#3  1.20 @ 14.050"
+#ifdef DT_DEEPVNA
+  const char *trim1, *trim2;   // Antenna Check: how much to cut or add for the antenna type in Settings, or NULL
+#endif
   // tune mode (uses swr, r, x, uncal; flags DTM_VALID / DTM_OPEN)
   uint32_t tune_f, tune_step;
   float tune_best;             // lowest SWR seen at this frequency, 0 = none
@@ -223,8 +230,8 @@ typedef struct {
 #endif
   // about
   const char *version;
-#if defined(DT_FV2) && !defined(DT_FV3) && !defined(DT_F1) && !defined(DT_DEEPVNA)
-  // PC connected (the F V2's USB console)
+#if defined(DT_FV2) && !defined(DT_FV3) && !defined(DT_F1) && (!defined(DT_DEEPVNA) || defined(DT_FV2_USB))
+  // PC connected (the F V2's USB console; the DeepVNA's from V0.5)
   const char *pc_cmd;          // the last command from the computer
   uint16_t pc_sweeps;          // sweeps it has asked for
 #endif

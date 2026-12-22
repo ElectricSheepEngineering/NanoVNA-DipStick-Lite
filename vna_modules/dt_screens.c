@@ -368,6 +368,20 @@ static void rating(int x_right, int y, int s, int n) {
   for (int i = 0; i < 5; i++) dt_rect(x + i * pitch, y, s, s, i < n ? on : off);
 }
 
+#ifdef DT_SWR_COLORS
+// SWR in green, yellow and red: 1.5 : 1 and under, up to 2 : 1, over 2 : 1 (SP6VWN's DEV05, #299).
+// On the DT and DAY themes only: NIGHT keeps to its reds, PHOSPHOR to its greens, and CB SAFE to
+// blue and orange, which is the point of it. The yellow and red are Choke Check's (build_list).
+static bool swr_tri(void) { return T == &dt_themes[0] || T == &dt_themes[2]; }
+static dt_color_t swr_yellow(void) { return T == &dt_themes[2] ? DT_RGB(170, 110, 0) : DT_RGB(255, 208, 0); }
+static dt_color_t swr_red(void) { return T == &dt_themes[2] ? DT_RGB(196, 30, 30) : DT_RGB(255, 82, 70); }
+// The colour for a verdict on swr: green when good, else mid or hi as the theme has always had them
+static dt_color_t swr_tone(float swr, dt_color_t mid, dt_color_t hi) {
+  if (swr_tri()) return swr <= 1.5f ? T->good : swr <= 2.0f ? swr_yellow() : swr_red();
+  return swr <= 1.5f ? T->good : swr <= 2.0f ? mid : hi;
+}
+#endif
+
 static void build_list(const dt_model_t *m, int row_h) {
   int y = DT_STATUS_H;
   // Lists don't scroll: if this one would run under the keys, tighten the rows
@@ -416,7 +430,11 @@ static void build_list(const dt_model_t *m, int row_h) {
       //   Night         reds only, to keep night vision: brightest is best, dimmest is not effective
       //   Day           the same hues, darkened for a white screen
       //   CB Safe       blue, yellow, vermilion and purple, which stay apart for red-green color blindness
+#ifdef DT_SWR_COLORS
+      if (it->value_warn >= 2 && it->value_warn <= 5) {
+#else
       if (it->value_warn >= 2) {
+#endif
         static const dt_color_t ck[DT_THEME_COUNT][4] = {     // [theme][good, okay, not effective, not rated]
           { DT_RGB(46, 224, 127),  DT_RGB(255, 208, 0),  DT_RGB(255, 82, 70),  DT_RGB(255, 158, 27) },
           { DT_RGB(255, 138, 112), DT_RGB(200, 70, 58),  DT_RGB(150, 52, 43),  DT_RGB(255, 106, 85) },
@@ -427,6 +445,12 @@ static void build_list(const dt_model_t *m, int row_h) {
         int th = (int)(T - dt_themes);
         vc = ck[th < DT_THEME_COUNT ? th : 0][it->value_warn == 4 ? 0 : it->value_warn == 2 ? 1 : it->value_warn == 3 ? 2 : 3];
       }
+#endif
+#ifdef DT_SWR_COLORS
+      // An SWR between 1.5 and 2 (value_warn 6) and over 2 (7): yellow and red where the theme has them
+      // (Multi-band; after Choke Check's 2 to 5, which these must not take)
+      if (it->value_warn == 6) vc = swr_tri() ? swr_yellow() : (sel ? T->accent_text : T->muted);
+      if (it->value_warn == 7) vc = swr_tri() ? swr_red() : T->warn;
 #endif
       dt_text(r, y + (row_h - dt_font_small.height) / 2, &dt_font_small, vc, DT_RIGHT, it->value);
       if (it->stars) rating(r - dt_text_width(&dt_font_small, it->value) - 10, y + (row_h - 9) / 2, 9, it->stars);
@@ -509,13 +533,23 @@ static void build_check(const dt_model_t *m) {
   } else {
     float ts = m->t_swr;                             // the big number: SWR where you'll operate
     if (ts < 9.995f) dt_fmt_fixed(b1, ts, 2); else strcpy(b1, "HI");
+#ifdef DT_SWR_COLORS
+    dt_text(14, y + 4, &dt_font_huge, DT_ROUGH(m) ? T->muted : (swr_tri() && !(m->flags & DTM_FLAT)) ? swr_tone(ts, 0, 0) : T->strong,
+            DT_LEFT, dt_strdup(b1));
+#else
     dt_text(14, y + 4, &dt_font_huge, DT_ROUGH(m) ? T->muted : T->strong, DT_LEFT, dt_strdup(b1));
+#endif
     const char *tag; dt_color_t tc;
     if (DT_ROUGH(m))           { tag = "NO CAL"; tc = T->warn; }   // a number, but no verdict on it
     else if (m->flags & DTM_FLAT) { tag = "FLAT"; tc = T->warn; }
     else if (ts <= 1.5f)       { tag = "GOOD"; tc = T->good; }
+#ifdef DT_SWR_COLORS
+    else if (ts <= 2.0f)       { tag = "OK";   tc = swr_tone(ts, T->text, T->text); }
+    else                       { tag = "HIGH"; tc = swr_tone(ts, T->warn, T->warn); }
+#else
     else if (ts <= 2.0f)       { tag = "OK";   tc = T->text; }
     else                       { tag = "HIGH"; tc = T->warn; }
+#endif
     dt_text(DT_W - 14, y + 26, &dt_font_big, tc, DT_RIGHT, tag);
     dt_text(DT_W - 14, y + 56, &dt_font_small, T->muted, DT_RIGHT, DT_ROUGH(m) ? "rough reading" : m->ref_label ? m->ref_label :
             ts <= 1.5f ? "under 1.5 : 1" : ts <= 2.0f ? "under 2 : 1" : "over 2 : 1");
@@ -531,7 +565,11 @@ static void build_check(const dt_model_t *m) {
     char *p = m->swr < 9.995f ? dt_fmt_fixed(b1, m->swr, 2) : cat(b1, "HI");
     if (m->flags & DTM_DIP_BELOW)      { cat(p, " at low edge");  bc = T->warn; }
     else if (m->flags & DTM_DIP_ABOVE) { cat(p, " at high edge"); bc = T->warn; }
+#ifdef DT_SWR_COLORS
+    else { p = cat(p, " at "); dt_fmt_freq(p, m->f_dip); if (swr_tri() && !DT_ROUGH(m)) bc = swr_tone(m->swr, 0, 0); }
+#else
     else { p = cat(p, " at "); dt_fmt_freq(p, m->f_dip); }
+#endif
   }
   row(y, rh, "BEST SWR", ok ? dt_strdup(b1) : "-", bc); y += rh;
   if (ok) {
@@ -600,6 +638,11 @@ static void build_check(const dt_model_t *m) {
     if (m->flags & (DTM_DIP_BELOW | DTM_DIP_ABOVE)) {
       dt_text(DT_W - 14, y + 7, &dt_font_small, T->muted, DT_RIGHT, "dip is outside");
       dt_text(DT_W - 14, y + 21, &dt_font_small, T->muted, DT_RIGHT, "the sweep");
+#ifdef DT_DEEPVNA
+    } else if (dir && m->trim1) {                   // Antenna trim: how much, for the antenna type in Settings
+      dt_text(DT_W - 14, y + 3, &dt_font_body, T->accent_text, DT_RIGHT, m->trim1);
+      dt_text(DT_W - 14, y + 23, &dt_font_small, T->muted, DT_RIGHT, m->trim2);
+#endif
     } else if (dir) {
       uint32_t diff = m->f_dip > m->target ? m->f_dip - m->target : m->target - m->f_dip;
       char *p = cat(b2, "dip is "); dt_fmt_freq(p, diff);
@@ -695,6 +738,10 @@ static void build_tune(const dt_model_t *m) {
     if (m->uncal) { tag = "NO CAL"; tc = T->warn; }
 #endif
     dt_text(DT_W - 14, y + 26, &dt_font_big, tc, DT_RIGHT, tag);
+#elif defined(DT_SWR_COLORS)
+    dt_text(14, y + 4, &dt_font_huge, DT_ROUGH(m) ? T->muted : swr_tri() ? swr_tone(m->swr, 0, 0) : T->strong, DT_LEFT, dt_strdup(b1));
+    const char *tag = DT_ROUGH(m) ? "NO CAL" : m->swr <= 1.5f ? "GOOD" : m->swr <= 2.0f ? "OK" : "HIGH";
+    dt_text(DT_W - 14, y + 26, &dt_font_big, DT_ROUGH(m) ? T->warn : swr_tone(m->swr, T->text, T->warn), DT_RIGHT, tag);
 #else
     dt_text(14, y + 4, &dt_font_huge, DT_ROUGH(m) ? T->muted : T->strong, DT_LEFT, dt_strdup(b1));
     const char *tag = DT_ROUGH(m) ? "NO CAL" : m->swr <= 1.5f ? "GOOD" : m->swr <= 2.0f ? "OK" : "HIGH";
@@ -763,7 +810,11 @@ static void build_tune(const dt_model_t *m) {
   dt_rect(x0, y, w, bh, T->panel);
   if (ok) {
     int xe = meter_x(m->swr, x0, w);
+#ifdef DT_SWR_COLORS
+    dt_rect(x0, y, xe - x0 + 1, bh, DT_ROUGH(m) ? T->muted : swr_tone(m->swr, T->accent, T->warn));
+#else
     dt_rect(x0, y, xe - x0 + 1, bh, DT_ROUGH(m) ? T->muted : m->swr <= 1.5f ? T->good : m->swr <= 2.0f ? T->accent : T->warn);
+#endif
     if (m->tune_best > 0.0f) dt_vline(meter_x(m->tune_best, x0, w), y - 4, bh + 8, 2, T->strong);
   }
   static const float ticks[] = {1.0f, 1.5f, 2.0f, 3.0f};
@@ -960,6 +1011,13 @@ static void build_cal_step(const dt_model_t *m) {
       dt_text(50, y - 2, &dt_font_bodyb, T->warn, DT_LEFT, "PORT 2 HEARS NOTHING");
       p = cat(b, "Put the cable on both ports, or "); p = cat(p, m->keys[0] ? m->keys[0] : "SKIP"); cat(p, ".");   // SKIP, or BACK to a PORT 2 screen
       dt_text(50, y + 16, &dt_font_body, T->para, DT_LEFT, dt_strdup(b));
+#ifdef DT_DEEPVNA
+      {
+        extern int dt_thru_db;                        // dt_ui.c: how far PORT 2 read below an OPEN
+        p = cat(b, "PORT 2 level: "); if (dt_thru_db < 0) { *p++ = '-'; *p = 0; } p = dt_fmt_uint(p, (uint32_t)(dt_thru_db < 0 ? -dt_thru_db : dt_thru_db)); cat(p, " dB (needs -30)");
+        dt_text(50, y + 34, &dt_font_body, T->muted, DT_LEFT, dt_strdup(b));
+      }
+#endif
     } else {
       dt_frame(18, y + 2, 20, 20, 2, T->muted);
       dt_rect(27, y + 6, 2, 2, T->muted);
@@ -1107,7 +1165,7 @@ static void qr_block(int x, int y, const dt_qr_t *q, int scale, const char *labe
   dt_text(x + side / 2, y + side + 4, &dt_font_small, T->muted, DT_CENTER, label);
 }
 
-#if defined(DT_FV2) && !defined(DT_FV3) && !defined(DT_F1) && !defined(DT_DEEPVNA)   // the boards with the USB console
+#if defined(DT_FV2) && !defined(DT_FV3) && !defined(DT_F1) && (!defined(DT_DEEPVNA) || defined(DT_FV2_USB))   // the boards with the USB console
 // PC CONNECTED: the screen steps aside while a program on the computer drives the VNA
 static void build_pc(const dt_model_t *m) {
   char b[48];
@@ -1400,6 +1458,17 @@ static void s21_need(const dt_model_t *m, int y) {
 // text is laid out once to learn its height, the card goes over that, and then it is drawn.
 static void s21_need(const dt_model_t *m, int top, int card_h, dt_color_t bar) {
   int y = top + 12;
+#ifdef DT_DEEPVNA
+  if (m->s21_need == 3) {                             // (the DeepVNA) a band above where PORT 2 works
+    const char *why = "On the DeepVNA, PORT 2 works up to 600 MHz. Pick a band below that: HF, 2m, 70cm or 433 MHz.";
+    int h3 = wrap(18, y + 34, DT_W - 36, &dt_font_body, T->para, why, 18);
+    if (12 + 34 + h3 + 6 > card_h) card_h = 12 + 34 + h3 + 6;
+    highlight(top, card_h, bar);
+    dt_text(18, y, &dt_font_big, T->warn, DT_LEFT, "Not on this band");
+    wrap(18, y + 34, DT_W - 36, &dt_font_body, T->para, why, 18);
+    return;
+  }
+#endif
   const char *msg = m->s21_need == 1 ?
                "PORT 1 and PORT 2 have not been calibrated together. Press THRU: one reading, with a cable joining the two ports." :
                "No calibration covers this band. Press CAL: the three steps on PORT 1, then the THRU step.";
@@ -1520,7 +1589,11 @@ static void build_chart(const dt_model_t *m) {
     cat(p, " MHz");
     dt_text(18, y + ty, &dt_font_title, T->strong, DT_LEFT, dt_strdup(b1));
     if (m->swr < 9.995f) dt_fmt_fixed(b2, m->swr, 2); else strcpy(b2, "HI");
+#ifdef DT_SWR_COLORS
+    dt_text(DT_W - 14, y + (DT_SMALL ? ty + 6 : 22), DT_SMALL ? &dt_font_big : &dt_font_title, swr_tone(m->swr, T->text, T->warn), DT_RIGHT, dt_strdup(b2));
+#else
     dt_text(DT_W - 14, y + (DT_SMALL ? ty + 6 : 22), DT_SMALL ? &dt_font_big : &dt_font_title, m->swr <= 1.5f ? T->good : m->swr <= 2 ? T->text : T->warn, DT_RIGHT, dt_strdup(b2));
+#endif
     dt_text(DT_W - 14, y + 6, &dt_font_small, T->muted, DT_RIGHT, "SWR");
     p = cat(b1, "Z ");
     p = dt_fmt_fixed(p, m->r, 1);
@@ -2060,7 +2133,7 @@ void dt_screen_build(const dt_model_t *m) {
     case DT_SCR_CABLE:    status_bar(m); build_cable(m); break;
     case DT_SCR_HELP:     status_bar(m); build_help(m); break;
     case DT_SCR_COAXT:    status_bar(m); build_coaxt(m); break;
-#if defined(DT_FV2) && !defined(DT_FV3) && !defined(DT_F1) && !defined(DT_DEEPVNA)
+#if defined(DT_FV2) && !defined(DT_FV3) && !defined(DT_F1) && (!defined(DT_DEEPVNA) || defined(DT_FV2_USB))
     case DT_SCR_PC:       status_bar(m); build_pc(m); break;
 #endif
 #ifdef DT_S21

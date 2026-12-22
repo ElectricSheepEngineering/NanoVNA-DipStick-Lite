@@ -65,7 +65,7 @@ int  buttons(void);              /* bit mask of the keys held now */
 void time_init(void);
 uint32_t now_ms(void);
 #if defined(DT_FV2_REVC) || defined(DT_DEEPVNA)
-static inline void spin(uint32_t n) { for (n /= 2; n; n--) __asm volatile ("nop"); }   /* under half the clock (72 MHz), half the turns: waits run a little long, never short */
+static inline void spin(uint32_t n) { for (n /= 2; n; n--) __asm volatile ("nop"); }   /* under half the clock (72 MHz on Rev.C, 73.7 MHz on the DeepVNA), half the turns: waits run a little long, never short */
 #else
 static inline void spin(uint32_t n) { while (n--) __asm volatile ("nop"); }   /* about 20 ns a turn at 168 MHz */
 #endif
