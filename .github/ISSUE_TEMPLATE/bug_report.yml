@@ -14,8 +14,9 @@ body:
     id: checked
     attributes:
       label: Before you post
+      description: Checking these first saves the developers' time, and that time goes into DipStick itself.
       options:
-        - label: I looked at the [FAQ](https://github.com/HamRadioDude/NanoVNA-DipStick/blob/main/FAQ.md) and the [open issues](https://github.com/HamRadioDude/NanoVNA-DipStick/issues), and this isn't answered there.
+        - label: I looked at the [FAQ](https://github.com/HamRadioDude/NanoVNA-DipStick/blob/main/FAQ.md), the [user manual](https://github.com/HamRadioDude/NanoVNA-DipStick/tree/main/doc) for my model and the [open issues](https://github.com/HamRadioDude/NanoVNA-DipStick/issues), and this isn't answered there.
           required: true
   - type: dropdown
     id: model
@@ -81,7 +82,10 @@ body:
     id: gen
     attributes:
       label: Generator chip setting (H4 and H)
-      options: [Si5351, MS5351, SWC5351, "Not sure", "Does not apply"]
+      description: Read it off the unit, under Settings, Generator chip. The [FAQ](https://github.com/HamRadioDude/NanoVNA-DipStick/blob/main/FAQ.md#what-is-the-generator-chip-setting-and-which-one-do-i-pick) explains what it is and which one to pick. On any other model, choose "Does not apply (not an H4 or H)".
+      options: [Si5351, MS5351, SWC5351, "Does not apply (not an H4 or H)"]
+    validations:
+      required: true
   - type: textarea
     id: what
     attributes:
