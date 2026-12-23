@@ -24,7 +24,7 @@ installer at nanovna-dipstick.com, are run by their own authors.
 | **NanoVNA-H** (2.8" screen) | **Yes.** It is called DipStick Lite | [Lite 0.16](../../releases/tag/lite-0.16). In testing: [0.18 test 5](../../releases/tag/lite-0.18-test5) | [Install DipStick Lite](#dipstick-lite-for-the-28-nanovna-h) |
 | **NanoVNA-F V2** | Yes | Rev.D: [2.0](../../releases/tag/fv2-2.0). Rev.C: [2.0](../../releases/tag/fv2-revc-2.0) | [Read this first](#other-hardware-nanovna-f-v2-experimental) |
 | **NanoVNA-F V3** | Yes. Two V3s have passed it; nobody on the project owns one | [2.0](../../releases/tag/fv3-2.0) | [Read this first](NANOVNA_F_V2/README.md#nanovna-f-v3-experimental-build) |
-| **NanoVNA-F** (the original) or **DeepVNA 101** | Yes, but still experimental | [V0.2](../../releases/tag/f-0.2). In testing for the DeepVNA 101: [V0.5 test 5](../../releases/tag/deepvna-0.5-test5) | [Read this first](#other-hardware-the-original-nanovna-f-experimental) |
+| **NanoVNA-F** (the original) or **DeepVNA 101** | Yes, but still experimental | [V0.2](../../releases/tag/f-0.2). In testing for the DeepVNA 101: [V0.5 test 5](../../releases/tag/deepvna-0.5-test5). Three keys and left and right do nothing? [V0.3 test 1](../../releases/tag/f-0.3-test1) | [Read this first](#other-hardware-the-original-nanovna-f-experimental) |
 | **SAA-2N** (NanoVNA V2_2) | Yes, ukbodypilot's port, released here | [2.0](../../releases/tag/saa2n-2.0) | [Read this first](#other-hardware-nanovna-v2_2-saa-2n) |
 | **LiteVNA 64** | Yes. Three units have passed it; nobody on the project owns one | [2.0](../../releases/tag/litevna64-2.0). In testing: [2.1 test 1](../../releases/tag/litevna64-2.1-test1), to 6.3 GHz | [Read this first](../../releases/tag/litevna64-2.0) |
 | **NanoVNA-H4 PLUS** | Not yet | None | [Follow it here](../../issues/223) |
@@ -95,7 +95,7 @@ everything works counts as much as a bug report.
 | A NanoVNA-F V2 with a Rev.D board | [2.0](../../releases/tag/fv2-2.0) is released. Both full passes are on screen 00 40 00, so a report from a board with another screen number is the most useful | [#187](../../issues/187) |
 | A NanoVNA-F V2 with a Rev.C or C3 board | [Rev.C 2.0](../../releases/tag/fv2-revc-2.0) is released. Reports are still welcome, with your screen ID | [#187](../../issues/187) |
 | A NanoVNA-F V3 | [2.0](../../releases/tag/fv3-2.0) is released, with the PORT 2 screens. Only LMX-type V3s have reported so far: a MAX-type report is welcome | A [new issue](../../issues/new/choose) |
-| An original NanoVNA-F or a DeepVNA 101 | Run [V0.2](../../releases/tag/f-0.2) and say what works. On a DeepVNA 101, try [V0.5 test 5](../../releases/tag/deepvna-0.5-test5), inksmudge16's port with the PORT 2 screens. Colors inverted? Run the [check file](../../releases/tag/f-check-1) | [#52](../../issues/52) |
+| An original NanoVNA-F or a DeepVNA 101 | Run [V0.2](../../releases/tag/f-0.2) and say what works. On a DeepVNA 101, try [V0.5 test 5](../../releases/tag/deepvna-0.5-test5), inksmudge16's port with the PORT 2 screens. Left and right keys dead on a three-key unit? Try [V0.3 test 1](../../releases/tag/f-0.3-test1) and report on [#339](../../issues/339). Colors inverted? Run the [check file](../../releases/tag/f-check-1) | [#52](../../issues/52) |
 | A LiteVNA 64 | [2.0](../../releases/tag/litevna64-2.0) is released, with the PORT 2 screens. Read its warning about going back to the stock firmware first. Reports on Filter Check and Choke Check are welcome. [2.1 test 1](../../releases/tag/litevna64-2.1-test1) adds tuning to 6.3 GHz and needs units to run it | [#25](../../issues/25) |
 | An H4 PLUS | Say you would run a test file when there is one | [#223](../../issues/223) |
 
@@ -273,6 +273,10 @@ load, and antennas compared against a RigExpert, another NanoVNA and the stock f
 Since then one owner has reported hardware 2.2 working as well (viamarit). V0.2 adds the
 knob and the battery gauge on hardware 3.2 (the DeepVNA 101 with the knob), and two 3.2
 units passed every check of its last test (Mikahertz and N7SIX).
+**Left and right keys do nothing on a three-key unit?** Some hardware 3.1 boards have the
+newer processor, and V0.2 takes them for knob boards (found by Woodman1410, issue #339).
+[V0.3 test 1](../../releases/tag/f-0.3-test1) is a test build for those boards. It has not
+run on a real unit yet.
 **Not working yet:** hardware 3.1 units whose bootloader says v2.0.1 and asks for `update2.bin`.
 They have a different processor and need a port of their own, so check the bootloader version
 before installing. **Colors inverted** (a black background with green keys)? Run the
