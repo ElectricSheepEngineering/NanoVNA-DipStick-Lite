@@ -61,10 +61,26 @@ where the source is.
 ## Can flashing brick my NanoVNA?
 
 On the H4 and the H, no. The update (DFU) mode is built into the chip and
-cannot be erased, so a flash that goes wrong can always be redone: hold the
-jog button in while switching on, and flash again. Make a backup first; the
-install steps show how. Never change the **Option bytes** in
-STM32CubeProgrammer.
+cannot be erased. But on the 2.8" H, an install that stops partway can make the
+way back harder: there, holding the jog button in while switching on is read by
+the firmware, so it only works while a complete firmware is on the unit. (The
+H4's firmware does not read the jog at switch-on, so update mode there does not
+depend on it.)
+
+**On the H, if an install stops partway, do not switch the unit off.** It is
+still in update mode. Unplug the USB cable, plug it back in (through a USB hub if you
+have one), and run the install again. This advice comes from reading the
+firmware and from an owner's report
+([discussion 394](../../discussions/394)); it has not been tried on a unit yet.
+
+If the unit has been switched off and the jog no longer brings up update mode,
+it is still not lost. On the 2.8" H, joining the two small BOOT0 and VDD pads
+on the board while switching on brings update mode back, and a full install
+makes the jog work again. That means opening the case, at your own risk, so
+please ask on GitHub first.
+
+Make a backup first; the install steps show how. Never change the **Option
+bytes** in STM32CubeProgrammer.
 
 On the F V2, DipStick goes in through the unit's own update drive, which stays
 in place, and you go back to the stock firmware the same way.
@@ -188,12 +204,14 @@ driver at all.
 An install usually takes well under a minute. If the kit is still on "Don't
 unplug the H" after a few minutes, the write has stopped partway. (The H4 kit
 from DT-2.0 on does not wait for ever: it ends the step after a few minutes
-and says what to do, which is the same as below.) The unit is
-not damaged: its update mode is built into the chip, so an install that did not
-finish can always be done again.
+and says what to do.) The unit is not damaged: its update mode is built into
+the chip. But the jog only brings update mode up while a complete firmware is
+on the unit, so **do not switch the unit off now**, whatever the kit's own
+message says. It is still in update mode.
 
-1. Unplug the unit, put it back in update mode, and run `install.bat` again
-   from the unzipped folder, with a short cable you know carries data.
+1. Leave the unit switched on. Unplug the USB cable, plug it back in with a
+   short cable you know carries data, and run `install.bat` again from the
+   unzipped folder.
 2. If it stops again, plug the unit in through a USB hub. On some newer
    computers the unit is found, but the transfer then stops partway. ST, which
    makes the unit's processor, lists this as a known problem with the
@@ -204,6 +222,9 @@ finish can always be done again.
    of the DipStick team and still in beta. It backs up the unit first, then
    installs the same release files. It runs in Chrome or Edge and needs the
    same driver as the kit.
+
+Already switched it off, and the jog no longer brings up update mode? See
+[Can flashing brick my NanoVNA?](#can-flashing-brick-my-nanovna) above.
 4. The [web installer by VU22DX](https://ds.vu22dx.com/) works too. It is not
    part of this project, but it installs the same release files. It retries a
    step the unit misses, and it has installed DipStick where the kit stalled
