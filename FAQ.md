@@ -139,8 +139,8 @@ calibrate This band only with the range on screen.
 The H4's band list itself stays as it is. 4m is a custom range of 70 to 72 MHz
 (or your country's edges), and 970 to 1100 MHz covers ADS-B 978 and 1090.
 DT-1.17 and earlier do not have the Custom range. On the 2.8" H it comes with
-Lite 0.18, which is still in testing. The F V2 has ADS-B 978 and 1090 as bands
-and no custom range yet.
+Lite 0.18. The F V2 has ADS-B 978 and 1090 as bands,
+and the Custom range from DipStick 2.0.
 
 
 ## It says NO CAL or NOT CALIBRATED HERE, and the number is gray
