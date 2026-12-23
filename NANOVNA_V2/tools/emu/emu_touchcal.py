@@ -6,8 +6,8 @@ panel may. After the calibration, taps all over the screen go through the
 firmware's own touch path; the worst error is printed in pixels.
 
 The panel size is the one the firmware draws (emu_dt.py finds it), and the
-crosses are where dt_host.cpp puts them: TOUCH_INSET (40) pixels in from the
-corners of the landscape panel.
+crosses are where dt_host.cpp puts them: TOUCH_INSET (40, or 28 on the 2.8")
+pixels in from the corners of the landscape panel.
 
 Usage: emu_touchcal.py binary.bin binary.elf
 """
@@ -32,7 +32,7 @@ def run(mirror, swap, garbage=True, bounce=False, short=False, miss=False, cance
         r = (int(150 + 1830 * span * x), 117 if dead else int(130 + 1820 * span * y))
         return (r[1], r[0]) if swap else r
     three = b'Touch the cross' in open(image, 'rb').read()   # older builds: two marks, in the corners
-    I = 40                                               # TOUCH_INSET
+    I = 40 if LW >= 480 else 28                          # TOUCH_INSET in dt/dt_host.cpp: change both together
     marks = [(I, I), (LW - I, I), (LW - I, LH - I)] if three else [(0, 0), (LW - 1, LH - 1)]
     plan = list(marks)
     if miss and three: plan = [(I, I), (LW // 2, LH // 2 - 10), (LW - I, LH - I)] + plan
@@ -177,7 +177,7 @@ cases = {
 }
 bad = 0
 for name, kw in cases.items():
-    if kw.get('first') and b'dt_first_start' not in open(elf, 'rb').read():
+    if kw.get('first') and b'the right way up' not in open(image, 'rb').read():
         print(f'skip {name}: no set-up at the first start in this firmware'); continue
     v = run(**kw)
     ok = v == 'kept' or (isinstance(v, int) and v <= 6)
