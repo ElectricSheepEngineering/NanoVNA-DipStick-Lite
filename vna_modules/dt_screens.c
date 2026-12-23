@@ -1611,6 +1611,15 @@ static void build_chart(const dt_model_t *m) {
       p = cat(b2, "RL "); p = dt_fmt_fixed(p, -20.0f * log10f(g), 1); cat(p, " dB");
       dt_text(DT_W - 14, y + zy, &dt_font_body, T->muted, DT_RIGHT, dt_strdup(b2));
     }
+#ifdef DT_MARK_ALL
+    {                                                  // |Z| and phase too: with SWR, R, X and the return loss, every
+      float z = sqrtf(m->r * m->r + m->x * m->x), ph = atan2f(m->x, m->r) * 57.29578f;   // reading at one frequency (#70)
+      p = cat(b1, "|Z| "); p = dt_fmt_fixed(p, z, z < 100 ? 1 : 0); p = cat(p, " " OHM "  ");
+      if (ph < 0) { p = cat(p, MINUS); ph = -ph; }
+      p = dt_fmt_fixed(p, ph, 1); cat(p, "\x82");
+      dt_text(DT_W / 2, y + 6, &dt_font_small, T->text, DT_CENTER, dt_strdup(b1));
+    }
+#endif
   } else
     dt_text(18, y + 30, &dt_font_body, T->para, DT_LEFT, "Sweeping...");
   switch (m->chart) {
