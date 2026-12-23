@@ -1411,9 +1411,11 @@ int main(void) {
   last_button_down_ticks = now_ms();
   for (;;) {
     wdt_feed();
-#if defined(DT_F1) || defined(DT_DEEPVNA)
-    // The original NanoVNA-F and the DeepVNA 101 keep the loop their released builds ran: a sweep on
-    // every pass. (Rev.C, Rev.D and the V3 sweep only while a screen that shows one is open.)
+#if defined(DT_F1) || (defined(DT_DEEPVNA) && !defined(DT_FV2_USB))
+    // The original NanoVNA-F keeps the loop its released builds ran: a sweep on every pass. (Rev.C, Rev.D,
+    // the V3 and the DeepVNA with its USB console sweep only while a screen that shows one is open: the
+    // console's commands run only in that loop, and V0.5 test 3 took the other one, so a command was
+    // received but never answered, #52.)
     bool live = true;
     bool completed = sweep(true);
 #else

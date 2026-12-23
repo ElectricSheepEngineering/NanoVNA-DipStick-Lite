@@ -25,7 +25,7 @@ void Reset_Handler(void) {
 #ifdef DT_HARD_START
 #undef Reset_Handler
 __attribute__((naked)) void Reset_Handler(void) {
-#if defined(DT_FV2_REVC) || defined(DT_DEEPVNA)
+#if defined(DT_FV2_REVC)   /* the DeepVNA clears BASEPRI too: V0.5 test 1 and 2 did and NanoVNA-Saver worked; test 3 did not (#52) */
   __asm volatile ("cpsid i\n movs r0, #0\n msr control, r0\n isb\n ldr r0, =_estack\n msr msp, r0\n b start_c");
 #else   /* Rev.D and the DeepVNA: also no interrupt priority mask left over */
   __asm volatile ("cpsid i\n movs r0, #0\n msr control, r0\n msr basepri, r0\n isb\n ldr r0, =_estack\n msr msp, r0\n b start_c");
