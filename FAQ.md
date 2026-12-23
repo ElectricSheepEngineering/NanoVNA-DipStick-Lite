@@ -211,19 +211,22 @@ finish can always be done again.
 
 ## The install on my 2.8" NanoVNA-H takes hours and looks stuck at "erasing"
 
-If the label on the back says **3.7_ZK**, this is known on that board. Two
-owners have reported it ([issue #351](../../issues/351),
-[issue #352](../../issues/352)): the erase and the write each took many hours,
-with the Windows kit, the browser installer and dfu-util typed by hand alike.
-The install did finish, and DipStick Lite then worked.
+**Plug the unit in through a plain USB 2 hub and start the install again.** On
+one owner's 3.7_ZK board the same install went from many hours to a little over
+a minute that way, on the same laptop and with the same cable
+([issue #351](../../issues/351)). A small read that took over five minutes on
+the laptop's USB-C port took under a second through the hub. A USB-A port with
+an A-to-C cable is worth trying too.
 
-It is not hung, and stopping it partway leaves the unit without firmware until
-an install runs to the end, so let it finish if you start it. The cause is not
-known yet. The slow part is done by the loader built into the processor, before
-any firmware runs, and it was slow from the first erase, before DipStick had
-ever run on the unit. A USB-A port with an A-to-C cable, or a USB 2 hub, is
-worth trying first. If you have this board, a report in one of those issues
-helps: what you tried, and how long it took.
+So far this points at some USB-C ports and the loader built into the processor,
+not at the unit or at DipStick: it was slow from the first erase, before DipStick
+had ever run. Two owners of 3.7_ZK boards reported the slow install
+([issue #351](../../issues/351), [issue #352](../../issues/352)), with the
+Windows kit, the browser installer and dfu-util typed by hand alike. One has
+confirmed the hub so far, so a report from your unit still helps.
+
+If a slow install is already running, it is not hung. Stopping it partway leaves
+the unit without firmware until an install runs to the end.
 
 ## What is the Generator chip setting, and which one do I pick?
 
