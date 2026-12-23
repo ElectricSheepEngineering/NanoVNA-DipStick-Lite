@@ -71,6 +71,9 @@ and is still in beta.
 - Quick answers are in the [FAQ](FAQ.md).
 - Try it without a NanoVNA: the [interactive demo](https://nanovna-dipstick.com/demo/)
   runs DipStick's own code in your browser, on a simulated H4, 2.8" H or F V2.
+- Works well alongside: [DipDesk](https://github.com/myqrplife/DipDesk) by myqrplife, an
+  independent desktop app for Windows and Linux in DipStick's style. It is not made by this
+  project, so questions about it go to its repository.
 
 ### Stuck, or found a problem?
 
